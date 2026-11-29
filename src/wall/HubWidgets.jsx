@@ -476,18 +476,21 @@ export function ComingUpBlock() {
 }
 
 // ---------- Joke of the hour ----------
-// A new clean joke every hour from the family's library (about 750 imported
-// jokes plus the built-in ones). Tap for the punchline; it hides again when
+// A new clean joke every half hour from the family's library (about 750
+// imported jokes plus the built-in ones, duplicates dropped; see jokes.js). Tap for the punchline; it hides again when
 // the next joke arrives. Press and hold to never show that joke again.
 export function JokeBlock() {
   const now = useNow(60000)
   const { me } = useMembers()
-  const { rows: imported } = useFamilyTable('jokes', { select: 'id, setup, punchline', order: { column: 'id' } })
+  const { rows: imported, loading: jokesLoading } = useFamilyTable('jokes', { select: 'id, setup, punchline', order: { column: 'id' } })
   const { rows: hides } = useFamilyTable('joke_hides', { select: 'joke_key' })
   const hidden = useMemo(() => new Set(hides.map((h) => h.joke_key)), [hides])
   const pool = useMemo(
-    () => [...imported.map((j) => ({ key: `db-${j.id}`, setup: j.setup, punchline: j.punchline })), ...LOCAL_JOKES].filter((j) => !hidden.has(j.key)),
-    [imported, hidden],
+    // While the library is still loading (and nothing is saved on this
+    // screen), wait rather than showing only the built-in jokes: a short
+    // pool is what made the same few jokes keep coming back.
+    () => (jokesLoading && !imported.length ? [] : [...imported.map((j) => ({ key: `db-${j.id}`, setup: j.setup, punchline: j.punchline })), ...LOCAL_JOKES].filter((j) => !hidden.has(j.key))),
+    [imported, hidden, jokesLoading],
   )
   const joke = jokeOfTheHour(pool, now)
   const [shown, setShown] = useState(null) // hour whose punchline is showing

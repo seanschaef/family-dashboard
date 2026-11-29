@@ -103,21 +103,57 @@ export const JOKES = [
   ['What’s a dog’s favourite kind of pizza?', 'Pupperoni.'],
 ]
 
-const gcd = (a, b) => (b ? gcd(b, a % b) : a)
-
 // A new joke every half hour (on the hour and half past).
 export const JOKE_MINUTES = 30
+const SLOT_MS = JOKE_MINUTES * 60000
+// Slot 0 of the joke schedule. Counting from a fixed day (rather than from
+// 1970) keeps the order steady when the pool changes size.
+const EPOCH_SLOT = Math.floor(Date.UTC(2026, 10, 29, 7) / SLOT_MS)
 
-// The joke for the current half hour from a pool of { key, setup, punchline }
-// (the same everywhere; every joke once before any repeats).
+const norm = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '')
+
+// FNV-1a: a stable, well-spread number for a string.
+function hash(str) {
+  let h = 2166136261
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return h >>> 0
+}
+
+// The same joke can be in the pool twice (an imported copy of a built-in one,
+// worded a little differently). Keep the first of each.
+export function dedupeJokes(pool) {
+  const seen = new Set()
+  return pool.filter((j) => {
+    const s = norm(j.setup)
+    const p = norm(j.punchline)
+    const keys = [s + '|' + p]
+    if (p.length >= 8) keys.push('p|' + p)
+    if (!p && s.length >= 20) keys.push('s|' + s)
+    if (keys.some((k) => seen.has(k))) return false
+    keys.forEach((k) => seen.add(k))
+    return true
+  })
+}
+
+// The joke for the current half hour, the same on every screen. Each joke has
+// a fixed place in a shuffled order (from its own key, not its position in
+// the list), and the schedule walks that order one joke per half hour, so
+// every joke shows once before any repeats (about 17 days for ~830 jokes).
+// Hiding or adding a joke only moves the queue by one; it doesn't reshuffle.
+// The order stays the same from pass to pass, so a joke never comes back
+// sooner than one full pass later.
 export function jokeOfTheHour(pool, now = new Date()) {
-  if (!pool.length) return null
-  const hours = Math.floor(now.getTime() / (JOKE_MINUTES * 60000))
-  // Step through the pool with a stride that shares no factor with its size.
-  let stride = 389
-  while (gcd(stride, pool.length) !== 1) stride += 2
-  const j = pool[(hours * stride) % pool.length]
-  return { ...j, hour: hours }
+  const list = dedupeJokes(pool)
+  if (!list.length) return null
+  const slot = Math.floor(now.getTime() / SLOT_MS)
+  const since = slot - EPOCH_SLOT
+  const n = list.length
+  const pos = ((since % n) + n) % n
+  const order = list.map((j) => [hash(j.key), j]).sort((a, b) => a[0] - b[0] || (a[1].key < b[1].key ? -1 : 1))
+  return { ...order[pos][1], hour: slot }
 }
 
 // The built-in jokes as pool entries.
