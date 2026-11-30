@@ -151,7 +151,7 @@ export default function Chores() {
           {POINTS.map((p) => (
             <Chip key={p.value} active={points === p.value} onClick={() => setPoints(p.value)}>{p.label}</Chip>
           ))}
-          <input aria-label="Points" type="number" inputMode="numeric" min="0" max="1000" value={points} onChange={(e) => setPoints(Math.max(0, Math.min(1000, Number(e.target.value) || 0)))} style={{ width: 80, font: 'inherit', fontSize: 15, padding: '8px 10px', borderRadius: 10, border: `2px solid ${C.border}`, background: C.card, color: C.ink }} />
+          <input aria-label="Points" type="number" inputMode="numeric" min="0" max="1000" placeholder="Other" value={points || ''} onChange={(e) => setPoints(Math.max(0, Math.min(1000, parseInt(e.target.value, 10) || 0)))} style={{ width: 80, font: 'inherit', fontSize: 15, padding: '8px 10px', borderRadius: 10, border: `2px solid ${C.border}`, background: C.card, color: C.ink }} />
         </div>
       </Field>
       <Field label="Type">
