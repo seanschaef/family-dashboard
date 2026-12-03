@@ -73,6 +73,40 @@ export const CELEBRATION_GROUPS = [
       ['barbers', 'Barbers', 'Barber poles and scissors'],
       ['babies', 'Babies', 'ABC blocks and a rattle'],
       ['toilet', 'Toilet', 'Flushed with success!'],
+      ['mobboss', 'Mob Boss', 'Pinstripes, a fedora and a gold ring'],
+    ],
+  },
+  {
+    title: 'Around the House',
+    styles: [
+      ['teatime', 'Tea Time', 'A teacup, steam and flowers'],
+      ['coffee', 'Coffee Time', 'A latte with the crest in the foam'],
+      ['eggs', 'Eggs', 'The crest as a sunny-side-up yolk'],
+      ['chefs', 'Chefs', 'The cloche lifts: ORDER UP!'],
+      ['candles', 'Candles', 'A candlelit glow'],
+      ['bed', 'Bed', 'Tucked in, with floating Zzz'],
+    ],
+  },
+  {
+    title: 'Animals',
+    styles: [
+      ['chickens', 'Chickens', 'A pecking hen and an egg'],
+      ['bears', 'Bears', 'A bear and a honey pot'],
+      ['cows', 'Cows', 'A ringing cowbell: MOO!'],
+      ['goats', 'Goats', 'A goat on the cliffs: G.O.A.T.!'],
+      ['foxes', 'Foxes', 'Autumn woods and a moon'],
+    ],
+  },
+  {
+    title: 'More Sports and Travel',
+    styles: [
+      ['rugby', 'Rugby', 'Posts and a TRY!'],
+      ['cricket', 'Cricket', 'Flying bails: HOWZAT!'],
+      ['baseball', 'Baseball', 'A swinging bat: HOME RUN!'],
+      ['waterpolo', 'Water Polo', 'Pool lanes, a goal and the ball'],
+      ['diving', 'Diving', 'High board and a splash'],
+      ['hikers', 'Hikers', 'A trail and a compass'],
+      ['airplane', 'Airplane', 'A plane window: wheels up!'],
     ],
   },
 ]
