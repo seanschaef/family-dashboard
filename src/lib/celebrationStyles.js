@@ -150,6 +150,7 @@ export const CELEBRATION_GROUPS = [
       ['nike', 'Nike', 'The swoosh: JUST DO IT'],
       ['bluey', 'Bluey', 'A golden pup chasing the balloon: KEEPY UPPY!'],
       ['onepiece', 'One Piece', 'A straw hat and a WANTED poster'],
+      ['showme', 'Show Me What You Got', 'The big picture star-wipes in'],
     ],
   },
 ]

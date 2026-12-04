@@ -16,8 +16,10 @@ import { Stack, FULL, abs } from './CelebrationThemes5.jsx'
 //   nike         - the swoosh: JUST DO IT
 //   bluey        - a backyard and a balloon kept up
 //   onepiece     - the open sea, a straw hat and a WANTED poster with the crest
+//   showme       - a picture the family supplied (public/celebrations/showme.png,
+//                  kept only on the wall, never committed) star-wipes in
 
-export const THEME7_STYLES = ['hotwheels', 'barbie', 'ninjaturtles', 'godzilla', 'powerrangers', 'captainplanet', 'heman', 'messi', 'nike', 'bluey', 'onepiece']
+export const THEME7_STYLES = ['hotwheels', 'barbie', 'ninjaturtles', 'godzilla', 'powerrangers', 'captainplanet', 'heman', 'messi', 'nike', 'bluey', 'onepiece', 'showme']
 
 export const THEME7_WORDS = {
   hotwheels: ['ZOOM!', 'LOOP THE LOOP!', 'TRACK STAR!', 'FULL THROTTLE!', 'SPEED DEMON!', 'NITRO BOOST!', 'VROOOM!', 'HOT LAP!', 'DIE-CAST CHAMPION!', 'FINISH LINE FIRST!', 'ORANGE TRACK HERO!'],
@@ -30,6 +32,7 @@ export const THEME7_WORDS = {
   messi: ['GOLAZO!', 'GOAT!', 'GOOOOAL!', 'PURE MAGIC!', 'NUMBER 10!', 'DRIBBLE KING!', 'LEFT FOOT LEGEND!', 'VAMOS!', 'WORLD CHAMPION!', 'LA PULGA!', 'MESSI MAGIC!'],
   nike: ['JUST DID IT!', 'JUST DO IT!', 'SWOOSH!', 'VICTORY!', 'AIR TIME!', 'NO FINISH LINE!', 'BUILT TO WIN!', 'GAME ON!', 'FIRST PLACE FEET!', 'WINNING STREAK!', 'GOLD STANDARD!'],
   onepiece: ['KING OF THE PIRATES!', 'SET SAIL!', 'NAKAMA!', 'GRAND LINE GLORY!', 'BOUNTY RAISED!', 'STRAW HAT CREW!', 'TREASURE HUNTER!', 'NEW WORLD READY!', 'ONE PIECE FOUND!', 'FULL SAIL!', 'MOST WANTED!'],
+  showme: ['SHOW ME WHAT YOU GOT!', 'I LIKE WHAT YOU GOT!', 'GOOD JOB!', 'DISQUALIFIED? NOPE!', 'GET SCHWIFTY!', 'WUBBA LUBBA DUB DUB!', 'YOU GOT IT!', 'NAILED IT!'],
   bluey: ['FOR REAL LIFE!', 'KEEPY UPPY!', 'HOOROO!', 'WACKADOO!', 'BONZA!', 'LET’S PLAY!', 'DANCE MODE!', 'MAGIC CLAW!', 'BEST GAME EVER!', 'HOORAY!', 'BIG WIN, MATE!'],
 }
 
@@ -44,6 +47,7 @@ export const THEME7_BACKDROP = {
   messi: 'linear-gradient(180deg, #0b1d3a 0%, #13315e 55%, #2e8b3a 55%, #1f6b2a 100%)',
   nike: 'linear-gradient(180deg, #000 0%, #1a1a1a 100%)',
   onepiece: 'linear-gradient(180deg, #4fb3ff 0%, #a8dcff 52%, #1976d2 52%, #0d47a1 100%)',
+  showme: 'radial-gradient(circle at 50% 42%, #353b49 0%, #262b36 60%, #171a21 100%)',
   bluey: 'linear-gradient(180deg, #8fd3ff 0%, #c9ecff 62%, #b8d86a 62%, #93bf45 100%)',
 }
 
@@ -53,6 +57,8 @@ export const THEME7_KEYFRAMES = `
 @keyframes t7-quake{0%,58%{transform:translate(0,0)}62%{transform:translate(-14px,6px)}66%{transform:translate(12px,-6px)}70%{transform:translate(-8px,4px)}74%,100%{transform:translate(0,0)}}
 @keyframes t7-float{from{transform:translateY(-24px) rotate(-4deg)}to{transform:translateY(24px) rotate(4deg)}}
 @keyframes t7-flash{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes t7-starwipe{0%{transform:scale(0) rotate(-540deg);opacity:0}70%{transform:scale(1.08) rotate(10deg);opacity:1}85%{transform:scale(.97) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes t7-starclip{from{clip-path:polygon(50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%)}60%{clip-path:polygon(50% -40%,68% 22%,140% 25%,82% 65%,105% 140%,50% 95%,-5% 140%,18% 65%,-40% 25%,32% 22%)}to{clip-path:polygon(50% -200%,200% -100%,300% 50%,200% 200%,100% 300%,50% 300%,-100% 300%,-200% 50%,-200% -100%,-100% -200%)}}
 @keyframes t7-swoosh{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 `
 
@@ -398,7 +404,22 @@ export function OnePiece({ t, big, line, crest, who, word }) {
   )
 }
 
-export const THEME7_VIEWS = { onepiece: OnePiece, hotwheels: HotWheels, barbie: Barbie, ninjaturtles: NinjaTurtles, godzilla: Godzilla, powerrangers: PowerRangers, captainplanet: CaptainPlanet, heman: HeMan, messi: Messi, nike: Nike, bluey: Bluey }
+// ---------- Show me what you got (the family's own picture) ----------
+export function ShowMe({ big, line, who, word }) {
+  const font = { fontFamily: "'Anton', 'Bebas Neue', sans-serif", letterSpacing: 2 }
+  return (
+    <div style={FULL}>
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={110} wordSize={110} c={{ word: '#FFFFFF', big: '#2f7fd6', line: '#FFFFFF', who: '#cfd8e3', wordExtra: outlined('#1a4f9c', 8), bigExtra: outlined('#FFFFFF', 6) }}>
+        {/* star wipe: the picture spins and grows out of a star */}
+        <div style={{ width: 1000, height: 1000, animation: 't7-starclip 1100ms 200ms ease-out both' }}>
+          <img src="/celebrations/showme.png" alt="" style={{ width: 1000, height: 1000, objectFit: 'contain', display: 'block', animation: 't7-starwipe 1100ms 200ms cubic-bezier(.2,1.2,.4,1) both, t5-bob 900ms ease-in-out 1500ms infinite alternate' }} />
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+export const THEME7_VIEWS = { showme: ShowMe, onepiece: OnePiece, hotwheels: HotWheels, barbie: Barbie, ninjaturtles: NinjaTurtles, godzilla: Godzilla, powerrangers: PowerRangers, captainplanet: CaptainPlanet, heman: HeMan, messi: Messi, nike: Nike, bluey: Bluey }
 
 const stars = (rain, colors, delay = 150) => rain(40, 'star5', colors, { vy: 1.5, vyr: 2, r: 10, rr: 8, sw: 0.8, spread: 1.4, spin: 0.08, delay })
 
@@ -440,6 +461,10 @@ export const THEME7_FX = {
   onepiece({ w, h, parts, R, rain }) {
     for (let i = 0; i < 70; i++) parts.push({ kind: 'coin', x: w / 2 + R(-200, 200), y: h * 0.45, vx: R(-10, 10), vy: R(-24, -10), r: R(13, 20), c: '#FFD23F', rot: R(0, 6), spin: 0.18, g: 0.5, life: 300, delay: 60 + Math.floor(R(0, 3)) * 50 })
     rain(60, 'c', ['#d32f2f', '#f2c94c', '#FFFFFF'], { vy: 2, vyr: 3, r: 8, rr: 6, sw: 1.2, spread: 1.5, delay: 100 })
+  },
+  showme({ rain }) {
+    rain(110, 'c', ['#2f7fd6', '#1a4f9c', '#f2d16b', '#FFFFFF'], { vy: 2.2, vyr: 3, r: 9, rr: 7, sw: 1.3, spread: 1.6, delay: 250 })
+    stars(rain, ['#f2d16b', '#FFFFFF'], 400)
   },
   bluey({ rain }) {
     rain(80, 'leaf', ['#7cb342', '#9ccc65', '#c5e1a5'], { vy: 1.4, vyr: 2, r: 14, rr: 8, sw: 1.6, spread: 1.5, spin: 0.08 })

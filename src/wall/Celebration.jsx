@@ -642,7 +642,7 @@ export default function Celebration() {
   const { rows: chores } = useChores()
   // Settings › The Wall › Celebrations (on/off, no-points chores, styles in
   // the mix, and "Play on the wall").
-  const { rows: settingsRows } = useFamilyTable('wall_settings', { select: 'id, celebrations_on, celebrate_no_points, celebration_styles_off, celebration_preview, celebration_preview_at' })
+  const { rows: settingsRows } = useFamilyTable('wall_settings', { select: 'id, celebrations_on, celebrate_no_points, celebration_styles_off, celebration_preview, celebration_preview_at, celebration_force' })
   const cfg = settingsRows[0] || {}
   const cfgRef = useRef(cfg)
   cfgRef.current = cfg
@@ -723,7 +723,10 @@ export default function Celebration() {
     const offList = cfgRef.current.celebration_styles_off || []
     const mix = STYLES.filter((s) => !offList.includes(s))
     const pool = mix.length ? mix : STYLES
-    const style = current.style || (STYLES.includes(window.__celebrationStyle) ? window.__celebrationStyle : null) || nextStyle(pool)
+    // A forced style for one person until a set time (wall_settings.celebration_force).
+    const force = cfgRef.current.celebration_force
+    const forced = force && force.member_key === current.member_key && STYLES.includes(force.style) && Date.now() < new Date(force.until).getTime() ? force.style : null
+    const style = current.style || forced || (STYLES.includes(window.__celebrationStyle) ? window.__celebrationStyle : null) || nextStyle(pool)
     const words = { pixel: PIXEL_WORDS, eighties: EIGHTIES_WORDS, race: RACE_WORDS, hero: HERO_WORDS, ...THEME_WORDS, ...THEME2_WORDS, ...THEME3_WORDS, ...THEME4_WORDS, ...THEME5_WORDS, ...THEME6_WORDS, ...THEME7_WORDS }[style] || COMIC_WORDS
     setLook({ id: current.id, style, crest: list.length ? pick(list) : null, word: pick(words), cheer: pick(CHEERS), cheerBig: pick(CHEER_BIG) })
     const t = setTimeout(() => setQueue((q) => q.slice(1)), SHOW_MS)

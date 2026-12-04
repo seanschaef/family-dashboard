@@ -15,3 +15,5 @@ yarn-error.log*
 
 # House crests: copyrighted artwork, kept only on the wall (never committed)
 public/crests/
+# Pictures used by celebrations: kept only on the wall (never committed)
+public/celebrations/
