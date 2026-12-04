@@ -15,8 +15,9 @@ import { Stack, FULL, abs } from './CelebrationThemes5.jsx'
 //   messi        - the number 10 shirt and a ball
 //   nike         - the swoosh: JUST DO IT
 //   bluey        - a backyard and a balloon kept up
+//   onepiece     - the open sea, a straw hat and a WANTED poster with the crest
 
-export const THEME7_STYLES = ['hotwheels', 'barbie', 'ninjaturtles', 'godzilla', 'powerrangers', 'captainplanet', 'heman', 'messi', 'nike', 'bluey']
+export const THEME7_STYLES = ['hotwheels', 'barbie', 'ninjaturtles', 'godzilla', 'powerrangers', 'captainplanet', 'heman', 'messi', 'nike', 'bluey', 'onepiece']
 
 export const THEME7_WORDS = {
   hotwheels: ['ZOOM!', 'LOOP THE LOOP!', 'TRACK STAR!', 'FULL THROTTLE!', 'SPEED DEMON!', 'NITRO BOOST!', 'VROOOM!', 'HOT LAP!', 'DIE-CAST CHAMPION!', 'FINISH LINE FIRST!', 'ORANGE TRACK HERO!'],
@@ -28,6 +29,7 @@ export const THEME7_WORDS = {
   heman: ['I HAVE THE POWER!', 'BY THE POWER OF GRAYSKULL!', 'MASTER OF THE UNIVERSE!', 'MOST POWERFUL!', 'ETERNIA’S FINEST!', 'SWORD OF POWER!', 'HEROIC!', 'MIGHTY!', 'POWER SURGE!', 'CASTLE CLEARED!', 'UNSTOPPABLE!'],
   messi: ['GOLAZO!', 'GOAT!', 'GOOOOAL!', 'PURE MAGIC!', 'NUMBER 10!', 'DRIBBLE KING!', 'LEFT FOOT LEGEND!', 'VAMOS!', 'WORLD CHAMPION!', 'LA PULGA!', 'MESSI MAGIC!'],
   nike: ['JUST DID IT!', 'JUST DO IT!', 'SWOOSH!', 'VICTORY!', 'AIR TIME!', 'NO FINISH LINE!', 'BUILT TO WIN!', 'GAME ON!', 'FIRST PLACE FEET!', 'WINNING STREAK!', 'GOLD STANDARD!'],
+  onepiece: ['KING OF THE PIRATES!', 'SET SAIL!', 'NAKAMA!', 'GRAND LINE GLORY!', 'BOUNTY RAISED!', 'STRAW HAT CREW!', 'TREASURE HUNTER!', 'NEW WORLD READY!', 'ONE PIECE FOUND!', 'FULL SAIL!', 'MOST WANTED!'],
   bluey: ['FOR REAL LIFE!', 'KEEPY UPPY!', 'HOOROO!', 'WACKADOO!', 'BONZA!', 'LET’S PLAY!', 'DANCE MODE!', 'MAGIC CLAW!', 'BEST GAME EVER!', 'HOORAY!', 'BIG WIN, MATE!'],
 }
 
@@ -41,6 +43,7 @@ export const THEME7_BACKDROP = {
   heman: 'linear-gradient(180deg, #3b0a5e 0%, #8a2be2 45%, #ff9933 100%)',
   messi: 'linear-gradient(180deg, #0b1d3a 0%, #13315e 55%, #2e8b3a 55%, #1f6b2a 100%)',
   nike: 'linear-gradient(180deg, #000 0%, #1a1a1a 100%)',
+  onepiece: 'linear-gradient(180deg, #4fb3ff 0%, #a8dcff 52%, #1976d2 52%, #0d47a1 100%)',
   bluey: 'linear-gradient(180deg, #8fd3ff 0%, #c9ecff 62%, #b8d86a 62%, #93bf45 100%)',
 }
 
@@ -154,6 +157,33 @@ export function Godzilla({ t, big, line, crest, who, word }) {
 }
 
 // ---------- Power Rangers ----------
+// One original hero: a rounded helmet with a wide visor, a star on the chest,
+// white belt, gloves and boots. pose 0 = fist up, 1 = arms crossed high, 2 = victory V.
+function Hero({ color, pose }) {
+  const trim = color === '#212121' ? '#9e9e9e' : '#FFFFFF'
+  const arms = [
+    ['M40 92 L22 120 L18 150', 'M90 92 L112 64 L116 30'],
+    ['M40 92 L70 60 L96 40', 'M90 92 L60 60 L34 40'],
+    ['M40 92 L18 62 L8 32', 'M90 92 L112 62 L122 32'],
+  ][pose]
+  const fists = [[[18, 150], [116, 30]], [[96, 40], [34, 40]], [[8, 32], [122, 32]]][pose]
+  return (
+    <svg viewBox="0 0 130 250" width="140" height="270" aria-hidden="true">
+      {arms.map((d) => <path key={d} d={d} fill="none" stroke={color} strokeWidth="18" strokeLinecap="round" strokeLinejoin="round" />)}
+      {fists.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="11" fill={trim} />)}
+      <path d="M44 160 L38 228 L58 228 L65 180 L72 228 L92 228 L86 160 Z" fill={color} />
+      <rect x="34" y="224" width="28" height="18" rx="5" fill={trim} />
+      <rect x="68" y="224" width="28" height="18" rx="5" fill={trim} />
+      <rect x="38" y="84" width="54" height="80" rx="14" fill={color} />
+      <rect x="38" y="150" width="54" height="12" fill={trim} />
+      <path d="M65 102 L70 115 L84 115 L73 123 L77 137 L65 129 L53 137 L57 123 L46 115 L60 115 Z" fill="#ffd600" stroke={trim} strokeWidth="2" />
+      <circle cx="65" cy="50" r="36" fill={color} stroke={trim} strokeWidth="4" />
+      <rect x="35" y="42" width="60" height="22" rx="11" fill="#111" />
+      <rect x="40" y="46" width="22" height="6" rx="3" fill="#FFFFFF" opacity="0.5" />
+      <rect x="61" y="8" width="8" height="18" rx="4" fill={trim} />
+    </svg>
+  )
+}
 const BOLT = 'M60 0 L20 90 L50 90 L30 180 L90 70 L58 70 L80 0 Z'
 export function PowerRangers({ t, big, line, crest, who, word }) {
   const font = { fontFamily: "'Russo One', sans-serif" }
@@ -162,16 +192,19 @@ export function PowerRangers({ t, big, line, crest, who, word }) {
     <div style={FULL}>
       <Stack word={word} big={big} line={line} who={who} font={font} pad={150} wordSize={110} c={{ word: '#FFFFFF', big: '#ffd600', line: '#FFFFFF', who: '#e0e0e0', wordExtra: { textShadow: '0 0 20px #ffd600, 6px 6px 0 #d50000' }, bigExtra: { textShadow: '6px 6px 0 #d50000' } }}>
         <div style={{ fontFamily: "'Russo One', sans-serif", fontSize: 76, letterSpacing: 4, color: '#d50000', ...outlined('#FFFFFF', 8), animation: 'hp-pop 600ms 200ms both' }}>POWER RANGERS</div>
-        {/* six coloured bolts fanned round a gold power coin */}
-        <div style={{ position: 'relative', width: 720, height: 640, animation: 'hp-zoom-in 700ms 300ms both' }}>
-          {colors.map((c, i) => (
-            <svg key={c} viewBox="0 0 100 180" width="140" height="252" aria-hidden="true" style={{ ...abs({ left: 290, top: 194 }), transform: `rotate(${i * 60}deg) translateY(-250px)`, transformOrigin: '70px 126px', animation: `t7-flash 1s ${i * 160}ms ease-in-out infinite` }}>
-              <path d={BOLT} fill={c} stroke="#FFFFFF" strokeWidth="5" />
-            </svg>
-          ))}
-          <div style={abs({ left: 160, top: 120, width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle at 35% 30%, #fff3b0 0%, #ffd23f 45%, #c79100 100%)', border: '16px solid #cfd8dc', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 60px rgba(255,214,0,0.6)' })}>
-            {circleCrest(crest, t, 260, '10px solid #c79100')}
+        {/* the gold power coin with the crest */}
+        <div style={{ animation: 'hp-zoom-in 700ms 300ms both' }}>
+          <div style={{ width: 340, height: 340, borderRadius: '50%', background: 'radial-gradient(circle at 35% 30%, #fff3b0 0%, #ffd23f 45%, #c79100 100%)', border: '14px solid #cfd8dc', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 60px rgba(255,214,0,0.6)' }}>
+            {circleCrest(crest, t, 230, '10px solid #c79100')}
           </div>
+        </div>
+        {/* an original team of six colour-coded heroes, striking poses */}
+        <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end' }}>
+          {colors.map((c, i) => (
+            <div key={c} style={{ animation: `hp-fade-up 500ms ${500 + i * 120}ms both` }}>
+              <div style={{ animation: `t5-bob 900ms ease-in-out ${i * 150}ms infinite alternate` }}><Hero color={c} pose={i % 3} /></div>
+            </div>
+          ))}
         </div>
       </Stack>
     </div>
@@ -298,7 +331,43 @@ export function Bluey({ t, big, line, crest, who, word }) {
   )
 }
 
-export const THEME7_VIEWS = { hotwheels: HotWheels, barbie: Barbie, ninjaturtles: NinjaTurtles, godzilla: Godzilla, powerrangers: PowerRangers, captainplanet: CaptainPlanet, heman: HeMan, messi: Messi, nike: Nike, bluey: Bluey }
+// ---------- One Piece ----------
+export function OnePiece({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Bangers', 'Anton', sans-serif", letterSpacing: 3 }
+  return (
+    <div style={FULL}>
+      {/* waves and a little ship on the horizon */}
+      <div style={abs({ left: 0, right: 0, top: 980, height: 60, background: 'radial-gradient(circle at 40px 60px, #1976d2 40px, transparent 42px) 0 0 / 80px 60px repeat-x' })} />
+      <svg viewBox="0 0 200 160" width="240" height="192" aria-hidden="true" style={{ ...abs({ left: 40, top: 850 }), animation: 't5-tilt 2s ease-in-out infinite alternate' }}>
+        <path d="M20 110 L180 110 L160 150 L40 150 Z" fill="#8d5524" stroke="#3e2410" strokeWidth="5" />
+        <rect x="96" y="10" width="8" height="100" fill="#5d3a1a" />
+        <path d="M104 20 Q160 50 104 100 Z" fill="#FFFFFF" stroke="#999" strokeWidth="3" />
+        <path d="M96 20 Q40 50 96 100 Z" fill="#FFFFFF" stroke="#999" strokeWidth="3" />
+      </svg>
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={140} wordSize={120} c={{ word: '#FFFFFF', big: '#ffd23f', line: '#FFFFFF', who: '#e3f2fd', wordExtra: outlined('#c62828', 12), bigExtra: outlined('#3e2410', 12) }}>
+        <div style={{ fontFamily: "'Bangers', sans-serif", fontSize: 120, letterSpacing: 8, color: '#ffd23f', ...outlined('#3e2410', 12), animation: 'hp-slam 600ms 200ms both' }}>ONE PIECE</div>
+        {/* a WANTED poster with the crest, a straw hat hung on its corner */}
+        <div style={{ position: 'relative', width: 560, height: 720, animation: 'hp-pop 700ms 400ms both, t5-tilt 2s ease-in-out 1100ms infinite alternate' }}>
+          <div style={abs({ left: 40, top: 40, width: 480, height: 660, background: 'linear-gradient(160deg, #f5e6c4 0%, #e8d3a2 100%)', boxShadow: '0 20px 40px rgba(0,0,0,0.35)', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 30, boxSizing: 'border-box' })}>
+            <div style={{ fontFamily: "'Rye', serif", fontSize: 96, color: '#3e2410', lineHeight: 1 }}>WANTED</div>
+            <div style={{ marginTop: 20, width: 380, height: 360, background: '#FFFFFF', border: '8px solid #3e2410', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Crest src={crest} house={t} size={280} />
+            </div>
+            <div style={{ marginTop: 14, fontFamily: "'Rye', serif", fontSize: 40, color: '#3e2410' }}>{t.name.toUpperCase()}</div>
+            <div style={{ fontFamily: "'Rye', serif", fontSize: 48, color: '#3e2410' }}>฿ 1,000,000,000</div>
+          </div>
+          <svg viewBox="0 0 200 110" width="300" height="165" aria-hidden="true" style={{ ...abs({ left: 340, top: -40 }), transform: 'rotate(18deg)' }}>
+            <ellipse cx="100" cy="80" rx="96" ry="24" fill="#f2c94c" stroke="#b8860b" strokeWidth="4" />
+            <path d="M40 80 Q40 10 100 10 Q160 10 160 80 Z" fill="#f2c94c" stroke="#b8860b" strokeWidth="4" />
+            <path d="M42 66 Q100 54 158 66 L159 80 Q100 70 41 80 Z" fill="#d32f2f" />
+          </svg>
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+export const THEME7_VIEWS = { onepiece: OnePiece, hotwheels: HotWheels, barbie: Barbie, ninjaturtles: NinjaTurtles, godzilla: Godzilla, powerrangers: PowerRangers, captainplanet: CaptainPlanet, heman: HeMan, messi: Messi, nike: Nike, bluey: Bluey }
 
 const stars = (rain, colors, delay = 150) => rain(40, 'star5', colors, { vy: 1.5, vyr: 2, r: 10, rr: 8, sw: 0.8, spread: 1.4, spin: 0.08, delay })
 
@@ -336,6 +405,10 @@ export const THEME7_FX = {
   },
   nike({ rain }) {
     rain(80, 'c', ['#FFFFFF', '#d4ff00', '#ff6a00'], { vy: 2.4, vyr: 3, r: 7, rr: 6, sw: 1.2, spread: 1.5, delay: 60 })
+  },
+  onepiece({ w, h, parts, R, rain }) {
+    for (let i = 0; i < 70; i++) parts.push({ kind: 'coin', x: w / 2 + R(-200, 200), y: h * 0.45, vx: R(-10, 10), vy: R(-24, -10), r: R(13, 20), c: '#FFD23F', rot: R(0, 6), spin: 0.18, g: 0.5, life: 300, delay: 60 + Math.floor(R(0, 3)) * 50 })
+    rain(60, 'c', ['#d32f2f', '#f2c94c', '#FFFFFF'], { vy: 2, vyr: 3, r: 8, rr: 6, sw: 1.2, spread: 1.5, delay: 100 })
   },
   bluey({ rain }) {
     rain(80, 'leaf', ['#7cb342', '#9ccc65', '#c5e1a5'], { vy: 1.4, vyr: 2, r: 14, rr: 8, sw: 1.6, spread: 1.5, spin: 0.08 })
