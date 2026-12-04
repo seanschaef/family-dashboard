@@ -124,6 +124,16 @@ export const CELEBRATION_GROUPS = [
       ['carcrash', 'Crashing a Car', 'A cartoon bonk into hay bales'],
       ['bush', 'A Bush', 'A leafy shrub with berries'],
       ['sideeye', 'Side Eye', 'Big cartoon eyes, suspiciously impressed'],
+      ['love', 'Love Love Love', 'A beating heart and hearts everywhere'],
+      ['rollercoaster', 'Rollercoaster', 'A cart riding the hills: WHEEE!'],
+    ],
+  },
+  {
+    title: 'Retro',
+    styles: [
+      ['cassette', 'Cassette Tape', 'A mixtape with spinning reels'],
+      ['videostore', 'Video Rental Night', 'A tape and its case: BE KIND, REWIND!'],
+      ['slushie', 'Slushie', 'A frozen drink with a straw: BRAIN FREEZE!'],
     ],
   },
 ]

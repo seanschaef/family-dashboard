@@ -14,8 +14,11 @@ import { Stack, FULL, abs } from './CelebrationThemes5.jsx'
 //   bobsled    - an icy track and a sled zooming down
 //   jamaicabob - the same in green, gold and black under a tropical sun
 //   sideeye    - big cartoon eyes giving the side-eye
+//   rollercoaster - a cart riding the hills; cassette - a mixtape with spinning reels
+//   videostore - a rental tape and its case;   slushie - a frozen drink with a straw
+//   love       - a beating heart and hearts everywhere
 
-export const THEME6_STYLES = ['volleyball', 'pimple', 'santa', 'santabeach', 'bush', 'frisbee', 'pirates', 'french', 'carcrash', 'bobsled', 'jamaicabob', 'sideeye']
+export const THEME6_STYLES = ['volleyball', 'pimple', 'santa', 'santabeach', 'bush', 'frisbee', 'pirates', 'french', 'carcrash', 'bobsled', 'jamaicabob', 'sideeye', 'rollercoaster', 'cassette', 'videostore', 'slushie', 'love']
 
 export const THEME6_WORDS = {
   volleyball: ['SPIKE!', 'ACE!', 'KILL SHOT!', 'BUMP, SET, SPIKE!', 'BLOCK PARTY!', 'DIG IT!', 'SIDE OUT!', 'NET GAIN!', 'SET FOR SUCCESS!', 'MATCH POINT!', 'SERVED!'],
@@ -29,6 +32,11 @@ export const THEME6_WORDS = {
   carcrash: ['SMASHING SUCCESS!', 'WRECKED IT!', 'CRASH COURSE PASSED!', 'TOTALLY SMASHED IT!', 'KA-BLAM!', 'FENDER BENDER!', 'NO BRAKES!', 'CRUNCH TIME!', 'BUMPER TO BUMPER!', 'DENTED BUT DONE!', 'HIT IT HARD!'],
   bobsled: ['SLIDE TO GLORY!', 'ICE COLD!', 'FULL SPEED!', 'PUSH START!', 'DOWNHILL WIN!', 'GOLD RUN!', 'ZOOM ZOOM!', 'TRACK RECORD!', 'SLED-TASTIC!', 'BRAKE LATER!', 'FASTEST TIME!'],
   jamaicabob: ['ISLAND SPEED!', 'GOLD RUN!', 'SUNSHINE ON ICE!', 'BEACH TO THE ICE!', 'BOBSLED BRILLIANCE!', 'TROPICAL TURBO!', 'GREEN, GOLD AND GO!', 'ICE ISLANDERS!', 'PUSH, JUMP, GO!', 'RESPECT THE SLED!', 'WARM HEART, COLD TRACK!'],
+  rollercoaster: ['WHEEE!', 'LOOP DE LOOP!', 'HANDS UP!', 'WHAT A RIDE!', 'TOP OF THE HILL!', 'THRILL SEEKER!', 'NO STOPPING NOW!', 'SCREAM IF YOU WIN!', 'FULL THROTTLE!', 'RIDE OF YOUR LIFE!', 'ALL UPS, NO DOWNS!'],
+  cassette: ['REWIND THAT!', 'PLAY IT AGAIN!', 'MIXTAPE MASTER!', 'SIDE A SMASH!', 'TOTALLY TUBULAR!', 'PRESS PLAY!', 'GREATEST HITS!', 'ON REPEAT!', 'RADICAL!', 'B-SIDE BRILLIANCE!', 'PENCIL REWIND!'],
+  videostore: ['BE KIND, REWIND!', 'NEW RELEASE!', 'MOVIE NIGHT!', 'STAFF PICK!', 'NO LATE FEES!', 'TWO-DAY RENTAL!', 'NOW SHOWING!', 'ROLL CREDITS!', 'FRIDAY NIGHT PICK!', 'ACTION!', 'FIVE STARS!'],
+  slushie: ['BRAIN FREEZE!', 'SLUSH-TASTIC!', 'ICE COLD WIN!', 'SIP SIP HOORAY!', 'CHILL OUT!', 'FROZEN FRESH!', 'SUPER SIZED!', 'COOL MOVES!', 'BLUE TONGUE!', 'STRAW-SOME!', 'SO COOL!'],
+  love: ['LOVE LOVE LOVE!', 'ALL THE LOVE!', 'HEART EYES!', 'LOVE IT!', 'SO LOVED!', 'BIG HEART!', 'XOXO!', 'LOVE WINS!', 'HEARTS FULL!', 'CRUSHED IT!', 'ADORABLE!'],
   sideeye: ['SUSPICIOUSLY GOOD!', 'HMM... IMPRESSIVE!', 'WAIT, YOU DID IT?', 'NOT BAD...', 'I SEE YOU!', 'OH, REALLY?', 'EYES ON YOU!', 'SIDE-EYE OF APPROVAL!', 'WELL, WELL, WELL!', 'I’M WATCHING...', 'FINE. IMPRESSIVE.'],
 }
 
@@ -45,6 +53,11 @@ export const THEME6_BACKDROP = {
   bobsled: 'linear-gradient(180deg, #cfe8ff 0%, #f4faff 100%)',
   jamaicabob: 'linear-gradient(180deg, #ffb347 0%, #ffe08a 45%, #eaf6ff 45%, #ffffff 100%)',
   sideeye: 'radial-gradient(circle at 50% 40%, #fff7d6 0%, #ffe28a 70%, #ffc94a 100%)',
+  rollercoaster: 'linear-gradient(180deg, #7ec8ff 0%, #c9ecff 70%, #9be08a 70%, #6cbf5a 100%)',
+  cassette: 'linear-gradient(180deg, #2b1055 0%, #7b2ff7 55%, #ff6ec7 100%)',
+  videostore: 'linear-gradient(180deg, #1b1b2f 0%, #2e2e4f 100%)',
+  slushie: 'linear-gradient(180deg, #b3f0ff 0%, #e6fbff 60%, #ffd6f0 100%)',
+  love: 'radial-gradient(circle at 50% 42%, #ffe1ee 0%, #ffb3d1 60%, #ff7eb3 100%)',
 }
 
 export const THEME6_KEYFRAMES = `
@@ -55,6 +68,9 @@ export const THEME6_KEYFRAMES = `
 @keyframes t6-slide{0%{transform:translate(-900px,-560px)}100%{transform:translate(1100px,690px)}}
 @keyframes t6-look{0%,20%{transform:translateX(-46px)}35%,65%{transform:translateX(46px)}80%,100%{transform:translateX(-46px)}}
 @keyframes t6-brow{0%,30%{transform:translateY(0) rotate(-6deg)}50%,70%{transform:translateY(-18px) rotate(-14deg)}100%{transform:translateY(0) rotate(-6deg)}}
+@keyframes t6-ride{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes t6-beat{0%,100%{transform:scale(1)}15%{transform:scale(1.1)}30%{transform:scale(.97)}45%{transform:scale(1.06)}}
+@keyframes t6-pour{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
 @keyframes t6-sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 `
 
@@ -358,7 +374,136 @@ export function SideEye({ t, big, line, crest, who, word }) {
   )
 }
 
-export const THEME6_VIEWS = { volleyball: Volleyball, pimple: Pimple, santa: Santa, santabeach: SantaBeach, bush: Bush, frisbee: Frisbee, pirates: Pirates, french: French, carcrash: CarCrash, bobsled: Bobsled, jamaicabob: JamaicaBob, sideeye: SideEye }
+// ---------- rollercoaster ----------
+const TRACK = 'M -60 260 C 120 260 160 40 300 40 C 440 40 460 330 600 330 C 720 330 760 120 880 120 C 980 120 1040 260 1140 260'
+export function Rollercoaster({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Bungee', 'Anton', sans-serif" }
+  return (
+    <div style={FULL}>
+      {/* the track: hills with supports, a cart riding along it */}
+      <div style={abs({ left: 0, top: 1380, width: 1080, height: 540 })}>
+        <svg viewBox="0 0 1080 540" width="1080" height="540" aria-hidden="true" style={abs({ left: 0, top: 0 })}>
+          {[60, 180, 300, 420, 540, 660, 780, 900, 1020].map((x) => <line key={x} x1={x} y1="540" x2={x} y2="40" stroke="#c62828" strokeWidth="10" opacity="0.6" />)}
+          <path d={TRACK} fill="none" stroke="#c62828" strokeWidth="22" />
+          <path d={TRACK} fill="none" stroke="#ffd23f" strokeWidth="6" strokeDasharray="20 16" />
+        </svg>
+        <div style={{ ...abs({ left: 0, top: 0, width: 130, height: 70 }), offsetPath: `path('${TRACK}')`, offsetRotate: 'auto', offsetAnchor: '50% 100%', animation: 't6-ride 3s linear infinite' }}>
+          <div style={{ width: 130, height: 60, borderRadius: '16px 16px 8px 8px', background: '#1e88e5', border: '6px solid #0d47a1', boxSizing: 'border-box' }} />
+        </div>
+      </div>
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={150} wordSize={110} c={{ word: '#FFFFFF', big: '#c62828', line: '#0d2a52', who: '#0d2a52', wordExtra: { textShadow: '6px 6px 0 #c62828' }, bigExtra: outlined('#FFFFFF', 10) }}>
+        <div style={{ animation: 'hp-zoom-in 700ms cubic-bezier(.2,1,.4,1) both, t5-tilt 1.2s ease-in-out 800ms infinite alternate' }}>
+          {circleCrest(crest, t, 480, '22px solid #ffd23f', { boxShadow: '0 0 0 12px #c62828, 0 20px 40px rgba(0,0,0,0.25)' })}
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+// ---------- cassette tape ----------
+export function Cassette({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Monoton', 'Bungee', sans-serif" }
+  const reel = (x) => (
+    <div style={abs({ left: x, top: 330, width: 130, height: 130, borderRadius: '50%', background: '#3a2a1a', border: '10px solid #f5f5f5', boxSizing: 'border-box', animation: 't5-spin 1.6s linear infinite' })}>
+      {[0, 60, 120].map((a) => <div key={a} style={abs({ left: 50, top: 5, width: 10, height: 100, background: '#f5f5f5', transform: `rotate(${a}deg)`, transformOrigin: '50% 50%' })} />)}
+    </div>
+  )
+  return (
+    <div style={FULL}>
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={160} wordSize={100} c={{ word: '#FFFFFF', big: '#ffe14d', line: '#FFFFFF', who: '#FFFFFF', wordExtra: { textShadow: '0 0 20px #ff6ec7, 0 0 40px #ff6ec7' }, bigExtra: { fontFamily: "'Bungee', sans-serif", textShadow: '6px 6px 0 #2b1055' }, lineExtra: { fontFamily: "'Outfit', sans-serif", fontWeight: 800 } }}>
+        {/* the tape: a label holding the crest, two spinning reels */}
+        <div style={{ position: 'relative', width: 860, height: 560, animation: 'hp-pop 700ms 200ms both, t5-tilt 2s ease-in-out 900ms infinite alternate' }}>
+          <div style={abs({ inset: 0, borderRadius: 40, background: '#222', border: '14px solid #111', boxSizing: 'border-box', boxShadow: '0 30px 50px rgba(0,0,0,0.4)' })} />
+          <div style={abs({ left: 60, top: 50, width: 740, height: 300, borderRadius: 20, background: 'linear-gradient(180deg, #fff 0 45%, #ff6ec7 45% 60%, #ffe14d 60% 75%, #fff 75%)' })} />
+          <div style={abs({ left: 200, top: 300, width: 460, height: 190, borderRadius: 30, background: '#555' })} />
+          {reel(230)}{reel(500)}
+          <div style={abs({ left: 330, top: 30, width: 200, height: 200, display: 'flex', alignItems: 'center', justifyContent: 'center' })}>
+            {circleCrest(crest, t, 230, '10px solid #222')}
+          </div>
+          <div style={abs({ left: 300, top: 500, width: 260, height: 40, background: '#111', clipPath: 'polygon(10% 0, 90% 0, 100% 100%, 0 100%)' })} />
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+// ---------- video rental night ----------
+export function VideoStore({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Anton', sans-serif", letterSpacing: 2 }
+  const spines = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#fb8c00', '#00897b', '#d81b60']
+  return (
+    <div style={FULL}>
+      {/* shelves of tapes, top and bottom */}
+      {[60, 1640].map((y) => (
+        <div key={y} style={abs({ left: 0, right: 0, top: y, height: 220, display: 'flex', gap: 8, padding: '0 20px', borderBottom: '18px solid #6d4c41' })}>
+          {Array.from({ length: 16 }, (_, i) => <div key={i} style={{ flex: 1, background: spines[(i + y) % spines.length], borderRadius: 4, opacity: 0.85 }} />)}
+        </div>
+      ))}
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={330} wordSize={120} c={{ word: '#ffd23f', big: '#FFFFFF', line: '#FFFFFF', who: '#cfd8dc', wordExtra: { textShadow: '6px 6px 0 #c62828' }, bigExtra: { textShadow: '6px 6px 0 #c62828' } }}>
+        {/* a tape in front of its case, the crest on the cover, a NEW sticker */}
+        <div style={{ position: 'relative', width: 720, height: 600, animation: 'hp-pop 700ms 200ms both' }}>
+          <div style={abs({ left: 180, top: 0, width: 400, height: 560, borderRadius: 14, background: 'linear-gradient(160deg, #c62828 0%, #7f0000 100%)', border: '10px solid #111', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', transform: 'rotate(6deg)' })}>
+            <Crest src={crest} house={t} size={260} />
+          </div>
+          <div style={abs({ left: 40, top: 300, width: 420, height: 240, borderRadius: 14, background: '#1b1b1b', border: '8px solid #000', boxSizing: 'border-box', transform: 'rotate(-8deg)' })}>
+            <div style={abs({ left: 40, top: 30, width: 320, height: 80, borderRadius: 8, background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Anton', sans-serif", fontSize: 40, color: '#c62828' })}>MOVIE NIGHT</div>
+            <div style={abs({ left: 80, top: 130, width: 240, height: 70, borderRadius: 10, background: '#444' })} />
+          </div>
+          <div style={abs({ left: 500, top: -20, width: 190, height: 190, borderRadius: '50%', background: '#ffd23f', color: '#c62828', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Anton', sans-serif", fontSize: 54, transform: 'rotate(14deg)', boxShadow: '0 8px 0 #c79100', animation: 'hp-pop 500ms 700ms both' })}>NEW!</div>
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+// ---------- slushie ----------
+export function Slushie({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Bowlby One SC', 'Anton', sans-serif" }
+  return (
+    <div style={FULL}>
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={150} c={{ word: '#1e88e5', big: '#d81b60', line: '#0d2a52', who: '#0d2a52', wordExtra: outlined('#FFFFFF', 10), bigExtra: outlined('#FFFFFF', 10) }}>
+        {/* a dome-lid cup of red and blue slush with a straw; the crest on the cup */}
+        <div style={{ position: 'relative', width: 560, height: 760, animation: 'hp-pop 700ms 200ms both, t5-tilt 1.6s ease-in-out 900ms infinite alternate' }}>
+          <div style={abs({ left: 330, top: -40, width: 34, height: 300, background: 'repeating-linear-gradient(180deg, #FFFFFF 0 30px, #d81b60 30px 60px)', borderRadius: 17, transform: 'rotate(14deg)' })} />
+          <div style={abs({ left: 70, top: 60, width: 420, height: 210, borderRadius: '210px 210px 0 0', background: 'linear-gradient(180deg, rgba(255,255,255,0.7), rgba(200,240,255,0.5))', border: '8px solid rgba(255,255,255,0.9)', boxSizing: 'border-box', overflow: 'hidden' })}>
+            <div style={abs({ left: 0, right: 0, bottom: 0, height: 150, background: 'radial-gradient(circle at 30% 30%, #ff6b9d 0%, #d81b60 60%)', animation: 't6-pour 900ms 300ms both' })} />
+          </div>
+          <div style={abs({ left: 50, top: 260, width: 460, height: 30, borderRadius: 15, background: '#eceff1' })} />
+          <div style={abs({ left: 70, top: 290, width: 420, height: 470, clipPath: 'polygon(0 0, 100% 0, 88% 100%, 12% 100%)', background: 'linear-gradient(180deg, #d81b60 0 40%, #1e88e5 40% 100%)', animation: 't6-pour 900ms both' })} />
+          <div style={abs({ left: 130, top: 360, width: 300, height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' })}>
+            {circleCrest(crest, t, 280, '12px solid #FFFFFF')}
+          </div>
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+// ---------- love love love ----------
+const HEART = 'M50 88 C 20 66 4 50 4 30 C 4 14 16 4 30 4 C 40 4 47 10 50 18 C 53 10 60 4 70 4 C 84 4 96 14 96 30 C 96 50 80 66 50 88 Z'
+export function Love({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Pacifico', cursive" }
+  return (
+    <div style={FULL}>
+      {[[20, 760, 110, -20], [950, 840, 110, 18], [90, 1500, 150, 12], [860, 1600, 120, -14], [480, 1760, 90, 0]].map(([x, y, s, r], i) => (
+        <svg key={i} viewBox="0 0 100 92" width={s} height={s * 0.92} aria-hidden="true" style={{ ...abs({ left: x, top: y }), transform: `rotate(${r}deg)`, opacity: 0.55 }}><path d={HEART} fill="#e91e63" /></svg>
+      ))}
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={160} wordSize={120} c={{ word: '#c2185b', big: '#c2185b', line: '#6a1b3a', who: '#6a1b3a', wordExtra: { textShadow: '4px 4px 0 #FFFFFF' }, bigExtra: { fontFamily: "'Bowlby One SC', sans-serif", ...outlined('#FFFFFF', 10) }, lineExtra: { fontFamily: "'Outfit', sans-serif", fontWeight: 800 } }}>
+        {/* a big beating heart with the crest inside */}
+        <div style={{ position: 'relative', width: 700, height: 644, animation: 'hp-pop 700ms 200ms both' }}>
+          <div style={{ position: 'absolute', inset: 0, animation: 't6-beat 1.1s ease-in-out 900ms infinite' }}>
+            <svg viewBox="0 0 100 92" width="700" height="644" aria-hidden="true" style={abs({ left: 0, top: 0 })}><path d={HEART} fill="#e91e63" stroke="#FFFFFF" strokeWidth="3" /></svg>
+            <div style={abs({ left: 200, top: 120, width: 300, height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' })}>
+              {circleCrest(crest, t, 290, '12px solid #FFFFFF')}
+            </div>
+          </div>
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+export const THEME6_VIEWS = { rollercoaster: Rollercoaster, cassette: Cassette, videostore: VideoStore, slushie: Slushie, love: Love, volleyball: Volleyball, pimple: Pimple, santa: Santa, santabeach: SantaBeach, bush: Bush, frisbee: Frisbee, pirates: Pirates, french: French, carcrash: CarCrash, bobsled: Bobsled, jamaicabob: JamaicaBob, sideeye: SideEye }
 
 // ---------- effect setups ----------
 export const THEME6_FX = {
@@ -415,6 +560,26 @@ export const THEME6_FX = {
   jamaicabob({ rain }) {
     rain(100, 'flake', ['#FFFFFF', '#e3f2fd'], { vy: 1.6, vyr: 2.4, r: 6, rr: 10, sw: 1.2, spread: 1.6, spin: 0.02 })
     rain(80, 'c', ['#009b3a', '#fed100', '#1b1b1b'], { vy: 2, vyr: 3, r: 8, rr: 6, sw: 1, spread: 1.5, delay: 100 })
+  },
+  rollercoaster({ rain }) {
+    rain(100, 'c', ['#c62828', '#ffd23f', '#1e88e5', '#FFFFFF'], { vy: 2.4, vyr: 3, r: 8, rr: 6, sw: 1.4, spread: 1.6 })
+    rain(30, 'star5', ['#ffd23f'], { vy: 1.5, vyr: 2, r: 10, rr: 8, sw: 0.8, spread: 1.4, spin: 0.08, delay: 200 })
+  },
+  cassette({ rise, rain }) {
+    rise(70, 'note', ['#FFFFFF', '#ffe14d', '#ff6ec7', '#5ce1e6'], { vy: 2, vyr: 2.5, r: 16, rr: 14, sw: 1, delay: 150 })
+    rain(40, 'star5', ['#ffe14d', '#5ce1e6'], { vy: 1.5, vyr: 2, r: 8, rr: 8, sw: 0.8, spread: 1.4, spin: 0.08, delay: 200 })
+  },
+  videostore({ rain }) {
+    rain(60, 'star5', ['#ffd23f', '#FFFFFF'], { vy: 1.5, vyr: 2, r: 10, rr: 10, sw: 0.8, spread: 1.5, spin: 0.08, delay: 150 })
+    rain(80, 'c', ['#c62828', '#ffd23f', '#FFFFFF'], { vy: 2, vyr: 3, r: 7, rr: 6, sw: 1, spread: 1.4, delay: 100 })
+  },
+  slushie({ rain, rise }) {
+    rain(100, 'flake', ['#FFFFFF', '#b3f0ff'], { vy: 1.4, vyr: 2, r: 6, rr: 10, sw: 1.2, spread: 1.6, spin: 0.02 })
+    rise(50, 'bubble', ['#ff6b9d', '#64b5f6', '#FFFFFF'], { vy: 1.5, vyr: 2, r: 8, rr: 14, sw: 1.2, delay: 150 })
+  },
+  love({ rain, rise }) {
+    rise(100, 'heart', ['#e91e63', '#ff4f9a', '#FFFFFF', '#c2185b'], { vy: 1.6, vyr: 2.6, r: 12, rr: 16, sw: 1.2, delay: 150 })
+    rain(40, 'heart', ['#ff8ab8', '#FFFFFF'], { vy: 1.2, vyr: 1.6, r: 8, rr: 8, sw: 1.2, spread: 1.4, spin: 0.04, delay: 300 })
   },
   sideeye({ rain }) {
     rain(50, 'star5', ['#3e2723', '#FFFFFF', '#ff9800'], { vy: 1.5, vyr: 2, r: 10, rr: 10, sw: 0.8, spread: 1.5, spin: 0.08, delay: 150 })
