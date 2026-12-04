@@ -114,15 +114,21 @@ export function NinjaTurtles({ t, big, line, crest, who, word }) {
       <div style={abs({ left: 0, right: 0, top: 0, height: 120, background: 'radial-gradient(circle at 60px 0, #7cff3a 60px, transparent 62px) 0 0 / 120px 120px repeat-x' })} />
       <Stack word={word} big={big} line={line} who={who} font={font} pad={150} wordSize={130} c={{ word: '#7cff3a', big: '#7cff3a', line: '#FFFFFF', who: '#d0f0c0', wordExtra: outlined('#111', 12), bigExtra: outlined('#111', 12) }}>
         <div style={{ fontFamily: "'Bangers', sans-serif", fontSize: 72, letterSpacing: 4, color: '#ffd200', ...outlined('#c8102e', 8), animation: 'hp-pop 600ms 200ms both' }}>NINJA TURTLES</div>
-        {/* a pepperoni pizza, the crest in the middle */}
+        {/* crossed katana and nunchucks, a pizza bursting out of a manhole, the crest in the middle */}
         <div style={{ position: 'relative', width: 560, height: 560, animation: 'hp-pop 700ms 300ms both' }}>
+          <svg viewBox="0 0 400 400" width="900" height="900" aria-hidden="true" style={abs({ left: -170, top: -170 })}>
+            <g transform="rotate(-40 200 200)"><rect x="192" y="10" width="16" height="280" rx="6" fill="#e0e0e0" stroke="#757575" strokeWidth="3" /><rect x="176" y="286" width="48" height="10" rx="4" fill="#ffd23f" /><rect x="192" y="296" width="16" height="80" rx="4" fill="#212121" /></g>
+            <g transform="rotate(40 200 200)"><rect x="190" y="20" width="20" height="120" rx="8" fill="#8d5524" stroke="#3e2410" strokeWidth="3" /><path d="M200 140 Q215 170 200 200 Q185 230 200 260" fill="none" stroke="#9e9e9e" strokeWidth="6" strokeDasharray="8 4" /><rect x="190" y="260" width="20" height="120" rx="8" fill="#8d5524" stroke="#3e2410" strokeWidth="3" /></g>
+          </svg>
+          <div style={abs({ left: -60, top: 380, width: 680, height: 200, borderRadius: '50%', background: 'repeating-linear-gradient(90deg, #424242 0 26px, #333 26px 34px)', border: '14px solid #212121', boxSizing: 'border-box' })} />
+          <div style={abs({ left: -100, top: 470, width: 760, height: 140, background: 'radial-gradient(circle at 60px 30px, #7cff3a 50px, transparent 52px) 0 0 / 130px 140px repeat-x', animation: 'hp-fade-up 500ms 600ms both' })} />
           <div style={abs({ inset: 0, borderRadius: '50%', background: '#e0a050', boxShadow: '0 16px 30px rgba(0,0,0,0.4)' })} />
           <div style={abs({ inset: 30, borderRadius: '50%', background: 'radial-gradient(circle, #ffe082 0%, #ffd54f 70%, #f9a825 100%)' })} />
           {[[90, 120], [380, 100], [70, 340], [400, 360], [230, 440], [240, 40]].map(([x, y], i) => <div key={i} style={abs({ left: x, top: y, width: 80, height: 80, borderRadius: '50%', background: '#c62828', boxShadow: 'inset -6px -6px 0 #8e0000' })} />)}
           <div style={abs({ inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' })}>{circleCrest(crest, t, 290, '12px solid #e0a050')}</div>
         </div>
         <div style={{ display: 'flex', gap: 14, animation: 'hp-fade-up 600ms 700ms both' }}>
-          {['#1e6fd9', '#d32f2f', '#ff8f00', '#8e24aa'].map((c) => <Mask key={c} color={c} />)}
+          {['#1e6fd9', '#d32f2f', '#ff8f00', '#8e24aa'].map((c, i) => <div key={c} style={{ animation: `t5-bob 900ms ease-in-out ${i * 150}ms infinite alternate` }}><Mask color={c} /></div>)}
         </div>
       </Stack>
     </div>
@@ -306,6 +312,27 @@ export function Nike({ t, big, line, crest, who, word }) {
 }
 
 // ---------- Bluey ----------
+// An original pup: golden, round, floppy brown ears, wagging tail, looking up.
+function Pup() {
+  return (
+    <svg viewBox="0 0 220 220" width="320" height="320" aria-hidden="true">
+      <g style={{ transformOrigin: '170px 150px', animation: 't6-sway 300ms ease-in-out infinite alternate' }}><path d="M170 150 Q205 120 200 90" fill="none" stroke="#e0a040" strokeWidth="16" strokeLinecap="round" /></g>
+      <ellipse cx="120" cy="160" rx="62" ry="44" fill="#f2c15c" />
+      <ellipse cx="120" cy="176" rx="36" ry="22" fill="#fff3d6" />
+      <rect x="80" y="180" width="22" height="34" rx="10" fill="#f2c15c" /><rect x="138" y="180" width="22" height="34" rx="10" fill="#f2c15c" />
+      <ellipse cx="91" cy="214" rx="15" ry="7" fill="#fff3d6" /><ellipse cx="149" cy="214" rx="15" ry="7" fill="#fff3d6" />
+      <circle cx="82" cy="92" r="50" fill="#f2c15c" />
+      <path d="M40 70 Q20 110 36 140 Q52 130 56 88 Z" fill="#8d5a2b" />
+      <path d="M124 70 Q144 110 128 140 Q112 130 108 88 Z" fill="#8d5a2b" />
+      <ellipse cx="82" cy="112" rx="28" ry="20" fill="#fff3d6" />
+      <circle cx="66" cy="84" r="8" fill="#2b1a0e" /><circle cx="98" cy="84" r="8" fill="#2b1a0e" />
+      <circle cx="68" cy="81" r="3" fill="#FFFFFF" /><circle cx="100" cy="81" r="3" fill="#FFFFFF" />
+      <ellipse cx="82" cy="104" rx="9" ry="6" fill="#2b1a0e" />
+      <path d="M72 116 Q82 124 92 116" fill="none" stroke="#2b1a0e" strokeWidth="3" strokeLinecap="round" />
+      <path d="M78 120 Q82 134 86 120 Z" fill="#ff6f8f" />
+    </svg>
+  )
+}
 export function Bluey({ t, big, line, crest, who, word }) {
   const font = { fontFamily: "'Bowlby One SC', 'Anton', sans-serif" }
   return (
@@ -314,6 +341,10 @@ export function Bluey({ t, big, line, crest, who, word }) {
       <div style={abs({ left: 0, right: 0, top: 1060, height: 130, background: 'repeating-linear-gradient(90deg, #f3e3c3 0 70px, #d9c39a 70px 76px)' })} />
       <div style={abs({ left: 760, top: 900, width: 60, height: 360, background: '#8d6e63' })} />
       <div style={abs({ left: 620, top: 700, width: 360, height: 280, borderRadius: '50%', background: '#7cb342' })} />
+      {/* the pup bounding along the grass after the balloon */}
+      <div style={{ ...abs({ left: 40, top: 1560 }), animation: 'hp-fade-up 500ms 600ms both' }}>
+        <div style={{ animation: 't5-bob 450ms ease-in-out infinite alternate' }}><Pup /></div>
+      </div>
       <Stack word={word} big={big} line={line} who={who} font={font} pad={150} wordSize={110} c={{ word: '#FFFFFF', big: '#2b4fa0', line: '#1d3570', who: '#1d3570', wordExtra: outlined('#2b4fa0', 12), bigExtra: outlined('#FFFFFF', 10) }}>
         <div style={{ fontFamily: "'Bowlby One SC', sans-serif", fontSize: 130, color: '#88cafc', ...outlined('#1d3570', 12), animation: 'hp-pop 600ms 200ms both' }}>Bluey</div>
         {/* keepy uppy: a balloon with the crest, floating */}
