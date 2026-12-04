@@ -107,6 +107,23 @@ export const CELEBRATION_GROUPS = [
       ['diving', 'Diving', 'High board and a splash'],
       ['hikers', 'Hikers', 'A trail and a compass'],
       ['airplane', 'Airplane', 'A plane window: wheels up!'],
+      ['volleyball', 'Volleyball', 'A beach net and a spike'],
+      ['frisbee', 'Frisbee', 'A spinning disc in the park'],
+      ['bobsled', 'Bobsledding', 'An icy track and a speeding sled'],
+      ['jamaicabob', 'Jamaican Bobsled', 'Green, gold and black on the ice'],
+    ],
+  },
+  {
+    title: 'Silly and Seasonal',
+    styles: [
+      ['santa', 'Santa Claus', 'HO HO HO! Your crest on his belt'],
+      ['santabeach', 'Santa on Vacation', 'A pool ring, sunglasses and a beach'],
+      ['pirates', 'Pirates', 'A treasure chest: ARRR!'],
+      ['french', 'The French', 'A beret and baguettes: OOH LA LA!'],
+      ['pimple', 'Popping a Pimple', 'It swells, then POP!'],
+      ['carcrash', 'Crashing a Car', 'A cartoon bonk into hay bales'],
+      ['bush', 'A Bush', 'A leafy shrub with berries'],
+      ['sideeye', 'Side Eye', 'Big cartoon eyes, suspiciously impressed'],
     ],
   },
 ]

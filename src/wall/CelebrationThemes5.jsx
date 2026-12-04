@@ -83,12 +83,12 @@ export const THEME5_KEYFRAMES = `
 @keyframes t5-kick{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(0,-520px) rotate(720deg) scale(.5)}}
 `
 
-const FULL = { position: 'absolute', inset: 0, overflow: 'hidden' }
+export const FULL = { position: 'absolute', inset: 0, overflow: 'hidden' }
 const COLUMN = { position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }
-const abs = (s) => ({ position: 'absolute', ...s })
+export const abs = (s) => ({ position: 'absolute', ...s })
 
 // The shared layout. `c` = { word, big, line, who } colours/shadows.
-function Stack({ word, big, line, who, font, pad = 150, gap = 20, wordSize = 120, c, wordAnim = 'hp-pop 600ms cubic-bezier(.2,1.3,.4,1) both', children }) {
+export function Stack({ word, big, line, who, font, pad = 150, gap = 20, wordSize = 120, c, wordAnim = 'hp-pop 600ms cubic-bezier(.2,1.3,.4,1) both', children }) {
   return (
     <div style={{ ...COLUMN, gap, paddingTop: pad }}>
       <div style={{ ...font, fontSize: wordSize, lineHeight: 1.05, maxWidth: 1000, color: c.word, ...(c.wordExtra || {}), animation: wordAnim }}>{word}</div>
