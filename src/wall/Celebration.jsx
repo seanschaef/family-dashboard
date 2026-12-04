@@ -8,6 +8,7 @@ import { THEME3_STYLES, THEME3_WORDS, THEME3_BACKDROP, THEME3_KEYFRAMES, THEME3_
 import { THEME4_STYLES, THEME4_WORDS, THEME4_BACKDROP, THEME4_KEYFRAMES, THEME4_VIEWS, THEME4_FX } from './CelebrationThemes4.jsx'
 import { THEME5_STYLES, THEME5_WORDS, THEME5_BACKDROP, THEME5_KEYFRAMES, THEME5_VIEWS, THEME5_FX } from './CelebrationThemes5.jsx'
 import { THEME6_STYLES, THEME6_WORDS, THEME6_BACKDROP, THEME6_KEYFRAMES, THEME6_VIEWS, THEME6_FX } from './CelebrationThemes6.jsx'
+import { THEME7_STYLES, THEME7_WORDS, THEME7_BACKDROP, THEME7_KEYFRAMES, THEME7_VIEWS, THEME7_FX } from './CelebrationThemes7.jsx'
 
 // The points celebration: whenever someone earns points (a chore ticked on the
 // wall or on any phone), the wall shows "10 Points for Gryffindor!" big and
@@ -38,7 +39,7 @@ const HOUSES = {
   slytherin: { name: 'Slytherin', bg: '#1A472A', edge: '#C0C0C0', text: '#E6E6E6', fx: ['#2A7A48', '#3FAF6B', '#C0C0C0', '#E0A526', '#FFFFFF'] },
 }
 const FALLBACK_CRESTS = { gryffindor: ['/crests/gryffindor.webp'], hufflepuff: ['/crests/hufflepuff.webp'], ravenclaw: ['/crests/ravenclaw.webp'], slytherin: ['/crests/slytherin.png'] }
-const STYLES = ['banner', 'lasers', 'comic', 'magic', 'pixel', 'eighties', 'race', 'hero', ...THEME_STYLES, ...THEME2_STYLES, ...THEME3_STYLES, ...THEME4_STYLES, ...THEME5_STYLES, ...THEME6_STYLES]
+const STYLES = ['banner', 'lasers', 'comic', 'magic', 'pixel', 'eighties', 'race', 'hero', ...THEME_STYLES, ...THEME2_STYLES, ...THEME3_STYLES, ...THEME4_STYLES, ...THEME5_STYLES, ...THEME6_STYLES, ...THEME7_STYLES]
 const PIXEL_WORDS = ['LEVEL UP!', 'HIGH SCORE!', 'POWER UP!', '1UP!', 'BONUS!', 'COMBO x10!', 'NEW RECORD!', 'BOSS DEFEATED!', 'PERFECT RUN!', 'STAGE CLEAR!', 'EXTRA LIFE!', 'GAME ON!']
 const EIGHTIES_WORDS = ['RADICAL!', 'TOTALLY TUBULAR!', 'GNARLY!', 'BODACIOUS!', 'AWESOME!', 'RAD TO THE MAX!', 'MOST EXCELLENT!', 'FAR OUT!', 'WICKED!', 'TOTALLY RAD!', 'CHILL!', 'STELLAR!']
 const RACE_WORDS = ['VICTORY LAP!', 'CHECKERED FLAG!', 'POLE POSITION!', 'FIRST PLACE!', 'GREEN FLAG!', 'FASTEST LAP!', 'PIT STOP PERFECT!', 'PODIUM FINISH!', 'FULL SPEED!', 'CHAMPION!', 'LIGHTS OUT!']
@@ -250,7 +251,7 @@ function Effects({ mode, colors }) {
         for (let i = 0; i < 45; i++) parts.push({ kind: 'coin', x: w * IRISH_POT.x, y: h * IRISH_POT.y, vx: R(-11, 3), vy: R(-24, -12), r: R(13, 20), c: '#FFD23F', rot: R(0, 6), spin: 0.18, g: 0.5, life: 300, delay: d })
       }
     }
-    ;(THEME2_FX[mode] || THEME3_FX[mode] || THEME4_FX[mode] || THEME5_FX[mode] || THEME6_FX[mode])?.({ w, h, parts, R, rain, rise, colors, col })
+    ;(THEME2_FX[mode] || THEME3_FX[mode] || THEME4_FX[mode] || THEME5_FX[mode] || THEME6_FX[mode] || THEME7_FX[mode])?.({ w, h, parts, R, rain, rise, colors, col })
     if (mode === 'rock') rise(80, 'note', ['#FFFFFF', '#FFD23F', '#FF7B00', ...colors], { vy: 2, vyr: 2.5, r: 16, rr: 14, sw: 1, delay: 320 })
 
     if (mode === 'banner') {
@@ -632,6 +633,7 @@ const BACKDROP = {
   ...THEME4_BACKDROP,
   ...THEME5_BACKDROP,
   ...THEME6_BACKDROP,
+  ...THEME7_BACKDROP,
 }
 
 export default function Celebration() {
@@ -722,7 +724,7 @@ export default function Celebration() {
     const mix = STYLES.filter((s) => !offList.includes(s))
     const pool = mix.length ? mix : STYLES
     const style = current.style || (STYLES.includes(window.__celebrationStyle) ? window.__celebrationStyle : null) || nextStyle(pool)
-    const words = { pixel: PIXEL_WORDS, eighties: EIGHTIES_WORDS, race: RACE_WORDS, hero: HERO_WORDS, ...THEME_WORDS, ...THEME2_WORDS, ...THEME3_WORDS, ...THEME4_WORDS, ...THEME5_WORDS, ...THEME6_WORDS }[style] || COMIC_WORDS
+    const words = { pixel: PIXEL_WORDS, eighties: EIGHTIES_WORDS, race: RACE_WORDS, hero: HERO_WORDS, ...THEME_WORDS, ...THEME2_WORDS, ...THEME3_WORDS, ...THEME4_WORDS, ...THEME5_WORDS, ...THEME6_WORDS, ...THEME7_WORDS }[style] || COMIC_WORDS
     setLook({ id: current.id, style, crest: list.length ? pick(list) : null, word: pick(words), cheer: pick(CHEERS), cheerBig: pick(CHEER_BIG) })
     const t = setTimeout(() => setQueue((q) => q.slice(1)), SHOW_MS)
     return () => clearTimeout(t)
@@ -737,13 +739,13 @@ export default function Celebration() {
   const line = pts > 0 ? `${pts} ${pts === 1 ? 'Point' : 'Points'} for ${t.name}!` : look.cheer.replace('{h}', t.name)
   const scores = { big: pts > 0 ? `+${pts}` : look.cheerBig, line, short: pts > 0 ? `+${pts} for ${t.name}!` : line }
   const props = { t, ...scores, crest: house ? look.crest : null, who: [person?.name, chore?.title || current.chore_title].filter(Boolean).join(' · '), word: look.word }
-  const View = { banner: Banner, lasers: Lasers, comic: Comic, magic: Magic, pixel: Pixel, eighties: Eighties, race: Race, hero: Hero, ...THEME_VIEWS, ...THEME2_VIEWS, ...THEME3_VIEWS, ...THEME4_VIEWS, ...THEME5_VIEWS, ...THEME6_VIEWS }[look.style]
+  const View = { banner: Banner, lasers: Lasers, comic: Comic, magic: Magic, pixel: Pixel, eighties: Eighties, race: Race, hero: Hero, ...THEME_VIEWS, ...THEME2_VIEWS, ...THEME3_VIEWS, ...THEME4_VIEWS, ...THEME5_VIEWS, ...THEME6_VIEWS, ...THEME7_VIEWS }[look.style]
   const fx = look.style === 'comic' || look.style === 'eighties' ? null : look.style
   const comicBg = look.style === 'comic' ? { backgroundImage: `radial-gradient(${t.fx[1]} 22%, transparent 24%)`, backgroundSize: '34px 34px', backgroundColor: t.fx[3] } : {}
 
   return (
     <div onClick={() => setQueue((q) => q.slice(1))} style={{ position: 'fixed', inset: 0, zIndex: 200, background: BACKDROP[look.style], ...comicBg, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-      <style>{KEYFRAMES + THEME_KEYFRAMES + THEME2_KEYFRAMES + THEME3_KEYFRAMES + THEME4_KEYFRAMES + THEME5_KEYFRAMES + THEME6_KEYFRAMES}</style>
+      <style>{KEYFRAMES + THEME_KEYFRAMES + THEME2_KEYFRAMES + THEME3_KEYFRAMES + THEME4_KEYFRAMES + THEME5_KEYFRAMES + THEME6_KEYFRAMES + THEME7_KEYFRAMES}</style>
       <View key={current.id} {...props} />
       {fx && <Effects key={`fx-${current.id}`} mode={fx} colors={t.fx} />}
     </div>

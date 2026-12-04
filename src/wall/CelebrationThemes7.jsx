@@ -1,0 +1,344 @@
+import { Crest } from './CelebrationThemes.jsx'
+import { circleCrest, outlined } from './CelebrationThemes3.jsx'
+import { Stack, FULL, abs } from './CelebrationThemes5.jsx'
+
+// Brands and shows for the points celebration (see Celebration.jsx). Each scene
+// uses the real name, colours and catchphrases, built from props: no drawings
+// of the characters themselves.
+//   hotwheels    - an orange loop with a car racing round it
+//   barbie       - hot pink, the wordmark and a rhinestone ring
+//   ninjaturtles - a sewer, a pizza with the crest, four bandana masks
+//   godzilla     - a night city and a giant clawed foot stomping down
+//   powerrangers - five coloured bolts round a gold power coin
+//   captainplanet- the Earth with five ring colours orbiting it
+//   heman        - a sword raised with lightning crackling off it
+//   messi        - the number 10 shirt and a ball
+//   nike         - the swoosh: JUST DO IT
+//   bluey        - a backyard and a balloon kept up
+
+export const THEME7_STYLES = ['hotwheels', 'barbie', 'ninjaturtles', 'godzilla', 'powerrangers', 'captainplanet', 'heman', 'messi', 'nike', 'bluey']
+
+export const THEME7_WORDS = {
+  hotwheels: ['ZOOM!', 'LOOP THE LOOP!', 'TRACK STAR!', 'FULL THROTTLE!', 'SPEED DEMON!', 'NITRO BOOST!', 'VROOOM!', 'HOT LAP!', 'DIE-CAST CHAMPION!', 'FINISH LINE FIRST!', 'ORANGE TRACK HERO!'],
+  barbie: ['PINK PERFECTION!', 'YOU CAN BE ANYTHING!', 'DREAM BIG!', 'FABULOUS!', 'DREAMHOUSE DONE!', 'PRETTY IN PINK!', 'SPARKLE ON!', 'ICONIC!', 'HI, BARBIE!', 'GLAM SLAM!', 'ALL THE PINK!'],
+  ninjaturtles: ['COWABUNGA!', 'TURTLE POWER!', 'PIZZA TIME!', 'SHELL YEAH!', 'RADICAL!', 'TOTALLY TUBULAR!', 'BOOYAKASHA!', 'PIZZA PARTY!', 'SEWER SURFIN’!', 'MUTANT STRONG!', 'NINJA SKILLS!'],
+  godzilla: ['ROAAAR!', 'KING OF THE MONSTERS!', 'STOMPED IT!', 'MONSTER MOVE!', 'CITY CRUSHER!', 'ATOMIC!', 'KAIJU-SIZED!', 'TOWERING WIN!', 'GIANT LEAP!', 'RUN, IT’S HUGE!', 'MONSTROUS!'],
+  powerrangers: ['IT’S MORPHIN’ TIME!', 'MIGHTY MORPHIN’!', 'POWER UP!', 'RANGER READY!', 'MEGAZORD MODE!', 'TEAM POWER!', 'MORPH COMPLETE!', 'ZORD-TASTIC!', 'MAX POWER!', 'TEAM UP!', 'MORPHENOMENAL!'],
+  captainplanet: ['THE POWER IS YOURS!', 'BY YOUR POWERS COMBINED!', 'EARTH! FIRE! WIND!', 'WATER! HEART!', 'GO PLANET!', 'PLANETEER POWER!', 'ECO HERO!', 'SAVE THE PLANET!', 'GREEN TEAM!', 'PLANET PROTECTOR!', 'RING POWER!'],
+  heman: ['I HAVE THE POWER!', 'BY THE POWER OF GRAYSKULL!', 'MASTER OF THE UNIVERSE!', 'MOST POWERFUL!', 'ETERNIA’S FINEST!', 'SWORD OF POWER!', 'HEROIC!', 'MIGHTY!', 'POWER SURGE!', 'CASTLE CLEARED!', 'UNSTOPPABLE!'],
+  messi: ['GOLAZO!', 'GOAT!', 'GOOOOAL!', 'PURE MAGIC!', 'NUMBER 10!', 'DRIBBLE KING!', 'LEFT FOOT LEGEND!', 'VAMOS!', 'WORLD CHAMPION!', 'LA PULGA!', 'MESSI MAGIC!'],
+  nike: ['JUST DID IT!', 'JUST DO IT!', 'SWOOSH!', 'VICTORY!', 'AIR TIME!', 'NO FINISH LINE!', 'BUILT TO WIN!', 'GAME ON!', 'FIRST PLACE FEET!', 'WINNING STREAK!', 'GOLD STANDARD!'],
+  bluey: ['FOR REAL LIFE!', 'KEEPY UPPY!', 'HOOROO!', 'WACKADOO!', 'BONZA!', 'LET’S PLAY!', 'DANCE MODE!', 'MAGIC CLAW!', 'BEST GAME EVER!', 'HOORAY!', 'BIG WIN, MATE!'],
+}
+
+export const THEME7_BACKDROP = {
+  hotwheels: 'linear-gradient(180deg, #002f87 0%, #0a5bd6 55%, #ff8a00 100%)',
+  barbie: 'radial-gradient(circle at 50% 40%, #ffd1e8 0%, #ff77bd 55%, #e0218a 100%)',
+  ninjaturtles: 'linear-gradient(180deg, #1b2a12 0%, #2f4a1c 55%, #1a2810 100%)',
+  godzilla: 'linear-gradient(180deg, #0a0a1a 0%, #2b0f2b 50%, #ff4500 100%)',
+  powerrangers: 'radial-gradient(circle at 50% 42%, #3a3a3a 0%, #111 70%, #000 100%)',
+  captainplanet: 'radial-gradient(circle at 50% 40%, #1a2a6c 0%, #0b0f2e 70%, #000 100%)',
+  heman: 'linear-gradient(180deg, #3b0a5e 0%, #8a2be2 45%, #ff9933 100%)',
+  messi: 'linear-gradient(180deg, #0b1d3a 0%, #13315e 55%, #2e8b3a 55%, #1f6b2a 100%)',
+  nike: 'linear-gradient(180deg, #000 0%, #1a1a1a 100%)',
+  bluey: 'linear-gradient(180deg, #8fd3ff 0%, #c9ecff 62%, #b8d86a 62%, #93bf45 100%)',
+}
+
+export const THEME7_KEYFRAMES = `
+@keyframes t7-loop{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes t7-stomp{0%{transform:translateY(-1100px)}60%{transform:translateY(0)}68%{transform:translateY(-30px)}76%,100%{transform:translateY(0)}}
+@keyframes t7-quake{0%,58%{transform:translate(0,0)}62%{transform:translate(-14px,6px)}66%{transform:translate(12px,-6px)}70%{transform:translate(-8px,4px)}74%,100%{transform:translate(0,0)}}
+@keyframes t7-float{from{transform:translateY(-24px) rotate(-4deg)}to{transform:translateY(24px) rotate(4deg)}}
+@keyframes t7-flash{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes t7-swoosh{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+`
+
+// ---------- Hot Wheels ----------
+const LOOP = 'M 280 30 A 250 250 0 1 1 279.9 30'
+export function HotWheels({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Russo One', sans-serif", fontStyle: 'italic' }
+  return (
+    <div style={FULL}>
+      <div style={abs({ left: -100, right: -100, top: 1560, height: 60, background: '#ff7f00', transform: 'rotate(-6deg)', boxShadow: '0 10px 0 #c25e00' })} />
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={130} wordSize={110} c={{ word: '#ffd200', big: '#FFFFFF', line: '#FFFFFF', who: '#fff3e0', wordExtra: outlined('#c8102e', 12), bigExtra: outlined('#c8102e', 12) }}>
+        {/* the flame badge logo */}
+        <div style={{ padding: '14px 60px', background: 'linear-gradient(180deg, #ff2a2a 0%, #c8102e 100%)', border: '8px solid #ffd200', borderRadius: '60px 140px 60px 140px', transform: 'skewX(-12deg) rotate(-4deg)', fontFamily: "'Russo One', sans-serif", fontStyle: 'italic', fontSize: 80, color: '#FFFFFF', ...outlined('#7a0010', 6), animation: 'hp-slam 600ms 200ms both' }}>Hot Wheels</div>
+        {/* the orange loop, a car racing round it, the crest in the middle */}
+        <div style={{ position: 'relative', width: 560, height: 560, animation: 'hp-pop 700ms 300ms both' }}>
+          <div style={abs({ inset: 0, borderRadius: '50%', border: '50px solid #ff7f00', boxSizing: 'border-box', boxShadow: 'inset 0 0 0 6px #c25e00, 0 0 0 6px #c25e00' })} />
+          <div style={abs({ inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' })}>{circleCrest(crest, t, 330, '12px solid #ffd200')}</div>
+          <div style={{ ...abs({ left: 0, top: 0, width: 110, height: 50 }), offsetPath: `path('${LOOP}')`, offsetRotate: 'auto', animation: 't7-loop 1.4s linear infinite' }}>
+            <svg viewBox="0 0 110 50" width="110" height="50" aria-hidden="true"><path d="M5 35 L15 18 Q25 8 45 8 L75 8 Q92 10 100 24 L106 34 L106 40 L5 40 Z" fill="#1565c0" stroke="#0a2a5c" strokeWidth="3" /><circle cx="28" cy="42" r="8" fill="#111" /><circle cx="84" cy="42" r="8" fill="#111" /></svg>
+          </div>
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+// ---------- Barbie ----------
+export function Barbie({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Pacifico', cursive" }
+  return (
+    <div style={FULL}>
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={140} wordSize={96} gap={34} c={{ word: '#FFFFFF', big: '#FFFFFF', line: '#7a0a45', who: '#7a0a45', wordExtra: { textShadow: '5px 5px 0 #c2185b' }, bigExtra: { fontFamily: "'Bowlby One SC', sans-serif", ...outlined('#c2185b', 12) }, lineExtra: { fontFamily: "'Outfit', sans-serif", fontWeight: 800 } }}>
+        <div style={{ fontFamily: "'Pacifico', cursive", fontSize: 180, lineHeight: 1.25, color: '#e0218a', ...outlined('#FFFFFF', 14), animation: 'hp-pop 600ms 200ms both' }}>Barbie</div>
+        {/* the crest in a rhinestone ring */}
+        <div style={{ animation: 'hp-pop 700ms 400ms both, t5-tilt 1.6s ease-in-out 1100ms infinite alternate' }}>
+          {circleCrest(crest, t, 440, '18px dashed #FFFFFF', { boxShadow: '0 0 0 16px #e0218a, 0 0 60px 20px rgba(255,255,255,0.6)' })}
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+// ---------- Ninja Turtles ----------
+function Mask({ color }) {
+  return (
+    <svg viewBox="0 0 160 60" width="170" height="64" aria-hidden="true">
+      <path d="M4 24 Q80 4 156 24 L156 40 Q80 56 4 40 Z" fill={color} stroke="#111" strokeWidth="4" />
+      <ellipse cx="54" cy="31" rx="18" ry="10" fill="#FFFFFF" stroke="#111" strokeWidth="3" />
+      <ellipse cx="106" cy="31" rx="18" ry="10" fill="#FFFFFF" stroke="#111" strokeWidth="3" />
+    </svg>
+  )
+}
+export function NinjaTurtles({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Bangers', 'Anton', sans-serif", letterSpacing: 3 }
+  return (
+    <div style={FULL}>
+      {/* sewer bricks and green ooze dripping from the top */}
+      <div style={abs({ inset: 0, opacity: 0.18, background: 'repeating-linear-gradient(0deg, #000 0 4px, transparent 4px 80px), repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 160px)' })} />
+      <div style={abs({ left: 0, right: 0, top: 0, height: 120, background: 'radial-gradient(circle at 60px 0, #7cff3a 60px, transparent 62px) 0 0 / 120px 120px repeat-x' })} />
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={150} wordSize={130} c={{ word: '#7cff3a', big: '#7cff3a', line: '#FFFFFF', who: '#d0f0c0', wordExtra: outlined('#111', 12), bigExtra: outlined('#111', 12) }}>
+        <div style={{ fontFamily: "'Bangers', sans-serif", fontSize: 72, letterSpacing: 4, color: '#ffd200', ...outlined('#c8102e', 8), animation: 'hp-pop 600ms 200ms both' }}>NINJA TURTLES</div>
+        {/* a pepperoni pizza, the crest in the middle */}
+        <div style={{ position: 'relative', width: 560, height: 560, animation: 'hp-pop 700ms 300ms both' }}>
+          <div style={abs({ inset: 0, borderRadius: '50%', background: '#e0a050', boxShadow: '0 16px 30px rgba(0,0,0,0.4)' })} />
+          <div style={abs({ inset: 30, borderRadius: '50%', background: 'radial-gradient(circle, #ffe082 0%, #ffd54f 70%, #f9a825 100%)' })} />
+          {[[90, 120], [380, 100], [70, 340], [400, 360], [230, 440], [240, 40]].map(([x, y], i) => <div key={i} style={abs({ left: x, top: y, width: 80, height: 80, borderRadius: '50%', background: '#c62828', boxShadow: 'inset -6px -6px 0 #8e0000' })} />)}
+          <div style={abs({ inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' })}>{circleCrest(crest, t, 290, '12px solid #e0a050')}</div>
+        </div>
+        <div style={{ display: 'flex', gap: 14, animation: 'hp-fade-up 600ms 700ms both' }}>
+          {['#1e6fd9', '#d32f2f', '#ff8f00', '#8e24aa'].map((c) => <Mask key={c} color={c} />)}
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+// ---------- Godzilla ----------
+export function Godzilla({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Saira Stencil One', 'Anton', sans-serif" }
+  const towers = [[0, 260], [110, 380], [230, 300], [330, 460], [470, 340], [580, 420], [700, 280], [800, 400], [930, 320]]
+  return (
+    <div style={{ ...FULL, animation: 't7-quake 1.6s ease-out both' }}>
+      {/* the city skyline with lit windows */}
+      {towers.map(([x, h], i) => (
+        <div key={i} style={abs({ left: x, bottom: 0, width: 130, height: h, background: '#14142a', backgroundImage: 'radial-gradient(#ffd54f 3px, transparent 4px)', backgroundSize: '30px 40px' })} />
+      ))}
+      {/* a giant clawed foot stomping down, a tail sweeping in */}
+      <div style={{ ...abs({ left: 60, top: 1300, width: 360, height: 330 }), animation: 't7-stomp 1.4s cubic-bezier(.5,0,.6,1) both' }}>
+        <div style={abs({ left: 40, top: -900, width: 280, height: 1000, background: 'linear-gradient(90deg, #1f3d1a, #2f5a27, #1f3d1a)' })} />
+        <div style={abs({ left: 0, top: 80, width: 360, height: 200, borderRadius: '120px 120px 30px 30px', background: '#2f5a27', border: '8px solid #14290f', boxSizing: 'border-box' })} />
+        {[10, 130, 250].map((x) => <div key={x} style={abs({ left: x, top: 250, width: 0, height: 0, borderLeft: '40px solid transparent', borderRight: '40px solid transparent', borderTop: '70px solid #f5f5dc' })} />)}
+      </div>
+      <div style={abs({ right: -160, top: 1250, width: 600, height: 160, borderRadius: '160px 0 0 160px', background: 'linear-gradient(180deg, #2f5a27, #1f3d1a)', transform: 'rotate(-14deg)', clipPath: 'polygon(0 30%, 100% 0, 100% 100%, 0 70%)' })} />
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={140} wordSize={120} c={{ word: '#ff3b1f', big: '#ffd200', line: '#FFFFFF', who: '#ffd9c7', wordExtra: { textShadow: '0 0 30px #ff3b1f, 6px 6px 0 #000' }, bigExtra: { textShadow: '6px 6px 0 #000' } }}>
+        <div style={{ fontFamily: "'Saira Stencil One', sans-serif", fontSize: 110, letterSpacing: 10, color: '#FFFFFF', textShadow: '0 0 30px #4fc3f7, 0 0 60px #4fc3f7', animation: 'hp-pop 600ms 900ms both' }}>GODZILLA</div>
+        <div style={{ animation: 'hp-pop 700ms 1000ms both' }}>
+          {circleCrest(crest, t, 420, '18px solid #ff3b1f', { boxShadow: '0 0 60px 20px rgba(79,195,247,0.6)' })}
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+// ---------- Power Rangers ----------
+const BOLT = 'M60 0 L20 90 L50 90 L30 180 L90 70 L58 70 L80 0 Z'
+export function PowerRangers({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Russo One', sans-serif" }
+  const colors = ['#d50000', '#1565c0', '#ffd600', '#ff4fa3', '#212121', '#00c853']
+  return (
+    <div style={FULL}>
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={150} wordSize={110} c={{ word: '#FFFFFF', big: '#ffd600', line: '#FFFFFF', who: '#e0e0e0', wordExtra: { textShadow: '0 0 20px #ffd600, 6px 6px 0 #d50000' }, bigExtra: { textShadow: '6px 6px 0 #d50000' } }}>
+        <div style={{ fontFamily: "'Russo One', sans-serif", fontSize: 76, letterSpacing: 4, color: '#d50000', ...outlined('#FFFFFF', 8), animation: 'hp-pop 600ms 200ms both' }}>POWER RANGERS</div>
+        {/* six coloured bolts fanned round a gold power coin */}
+        <div style={{ position: 'relative', width: 720, height: 640, animation: 'hp-zoom-in 700ms 300ms both' }}>
+          {colors.map((c, i) => (
+            <svg key={c} viewBox="0 0 100 180" width="140" height="252" aria-hidden="true" style={{ ...abs({ left: 290, top: 194 }), transform: `rotate(${i * 60}deg) translateY(-250px)`, transformOrigin: '70px 126px', animation: `t7-flash 1s ${i * 160}ms ease-in-out infinite` }}>
+              <path d={BOLT} fill={c} stroke="#FFFFFF" strokeWidth="5" />
+            </svg>
+          ))}
+          <div style={abs({ left: 160, top: 120, width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle at 35% 30%, #fff3b0 0%, #ffd23f 45%, #c79100 100%)', border: '16px solid #cfd8dc', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 60px rgba(255,214,0,0.6)' })}>
+            {circleCrest(crest, t, 260, '10px solid #c79100')}
+          </div>
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+// ---------- Captain Planet ----------
+export function CaptainPlanet({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Bowlby One SC', 'Anton', sans-serif" }
+  const rings = [['EARTH', '#43a047'], ['FIRE', '#e53935'], ['WIND', '#eceff1'], ['WATER', '#1e88e5'], ['HEART', '#ff4fa3']]
+  return (
+    <div style={FULL}>
+      <div style={abs({ inset: 0, backgroundImage: 'radial-gradient(#FFFFFF 1.5px, transparent 2px)', backgroundSize: '90px 110px', opacity: 0.6 })} />
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={150} wordSize={104} c={{ word: '#7CFC00', big: '#FFFFFF', line: '#FFFFFF', who: '#cfe8ff', wordExtra: { textShadow: '6px 6px 0 #c62828' }, bigExtra: { textShadow: '6px 6px 0 #1e88e5' } }}>
+        <div style={{ fontFamily: "'Bowlby One SC', sans-serif", fontSize: 72, color: '#e53935', ...outlined('#FFD23F', 8), animation: 'hp-pop 600ms 200ms both' }}>CAPTAIN PLANET</div>
+        {/* the Earth with the crest, five ring colours orbiting */}
+        <div style={{ position: 'relative', width: 700, height: 700, animation: 'hp-pop 700ms 300ms both' }}>
+          <div style={abs({ left: 120, top: 120, width: 460, height: 460, borderRadius: '50%', overflow: 'hidden', background: '#1e88e5', boxShadow: '0 0 60px rgba(79,195,247,0.7)' })}>
+            {[[40, 60, 180, 120], [260, 30, 160, 200], [60, 260, 200, 150], [280, 300, 140, 110]].map(([x, y, w, h], i) => <div key={i} style={abs({ left: x, top: y, width: w, height: h, borderRadius: '45% 55% 50% 40%', background: '#43a047' })} />)}
+          </div>
+          <div style={abs({ left: 200, top: 200, width: 300, height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' })}>{circleCrest(crest, t, 280, '12px solid #FFFFFF')}</div>
+          <div style={{ ...abs({ inset: 0 }), animation: 't5-spin 8s linear infinite' }}>
+            {rings.map(([name, c], i) => {
+              const a = (i / rings.length) * Math.PI * 2
+              return <div key={name} title={name} style={abs({ left: 350 + Math.cos(a) * 310 - 45, top: 350 + Math.sin(a) * 310 - 45, width: 90, height: 90, borderRadius: '50%', background: '#ffd23f', border: `22px solid ${c}`, boxSizing: 'border-box', boxShadow: `0 0 30px ${c}` })} />
+            })}
+          </div>
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+// ---------- He-Man ----------
+export function HeMan({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Metal Mania', 'Cinzel', serif" }
+  return (
+    <div style={FULL}>
+      {/* a castle on a crag at the bottom */}
+      <div style={abs({ left: 0, right: 0, bottom: 0, height: 300, background: '#2a1640', clipPath: 'polygon(0 100%, 0 50%, 15% 40%, 25% 55%, 35% 20%, 40% 20%, 40% 0, 46% 0, 46% 12%, 54% 12%, 54% 0, 60% 0, 60% 20%, 65% 20%, 75% 50%, 88% 35%, 100% 50%, 100% 100%)' })} />
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={140} wordSize={104} c={{ word: '#ffd23f', big: '#ffd23f', line: '#FFFFFF', who: '#f3e5ff', wordExtra: { textShadow: '6px 6px 0 #3b0a5e' }, bigExtra: { textShadow: '7px 7px 0 #3b0a5e' } }}>
+        {/* the sword raised high, lightning off the tip, the crest at the guard */}
+        <div style={{ position: 'relative', width: 600, height: 760, animation: 'hp-zoom-in 700ms 200ms both' }}>
+          {[[-60, -20], [60, -20], [-110, 40], [110, 40]].map(([dx, r], i) => (
+            <svg key={i} viewBox="0 0 100 180" width="90" height="160" aria-hidden="true" style={{ ...abs({ left: 255 + dx, top: -40 }), transform: `rotate(${dx > 0 ? 30 + r : -30 - r}deg)`, animation: `t7-flash 600ms ${i * 120}ms infinite` }}>
+              <path d={BOLT} fill="#fff59d" stroke="#ffd23f" strokeWidth="4" />
+            </svg>
+          ))}
+          <div style={abs({ left: 260, top: 40, width: 80, height: 440, background: 'linear-gradient(90deg, #b0bec5 0%, #FFFFFF 50%, #90a4ae 100%)', clipPath: 'polygon(50% 0, 100% 10%, 100% 100%, 0 100%, 0 10%)', boxShadow: '0 0 40px #FFFFFF' })} />
+          <div style={abs({ left: 60, top: 470, width: 480, height: 60, borderRadius: 30, background: 'linear-gradient(180deg, #ffe082, #c79100)', border: '6px solid #7a5600', boxSizing: 'border-box' })} />
+          <div style={abs({ left: 265, top: 530, width: 70, height: 200, background: 'repeating-linear-gradient(0deg, #5d4037 0 20px, #8d6e63 20px 40px)' })} />
+          <div style={abs({ left: 170, top: 370, width: 260, height: 260, display: 'flex', alignItems: 'center', justifyContent: 'center' })}>{circleCrest(crest, t, 250, '12px solid #c79100')}</div>
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+// ---------- Messi ----------
+export function Messi({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Bowlby One SC', 'Anton', sans-serif" }
+  return (
+    <div style={FULL}>
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={140} wordSize={120} c={{ word: '#FFFFFF', big: '#75aadb', line: '#FFFFFF', who: '#e3f2fd', wordExtra: { textShadow: '6px 6px 0 #75aadb' }, bigExtra: outlined('#FFFFFF', 10) }}>
+        {/* the number 10 shirt from behind, the crest on a ball */}
+        <div style={{ position: 'relative', width: 700, height: 720, animation: 'hp-pop 700ms 200ms both' }}>
+          <div style={abs({ left: 50, top: 0, width: 600, height: 680, background: 'repeating-linear-gradient(90deg, #75aadb 0 75px, #FFFFFF 75px 150px)', clipPath: 'polygon(28% 0, 72% 0, 100% 14%, 92% 34%, 80% 30%, 80% 100%, 20% 100%, 20% 30%, 8% 34%, 0 14%)', filter: 'drop-shadow(0 16px 20px rgba(0,0,0,0.3))' })} />
+          <div style={abs({ left: 50, top: 110, width: 600, textAlign: 'center', fontFamily: "'Graduate', 'Anton', sans-serif", fontSize: 84, letterSpacing: 6, color: '#0b1d3a' })}>MESSI</div>
+          <div style={abs({ left: 50, top: 190, width: 600, textAlign: 'center', fontFamily: "'Graduate', 'Anton', sans-serif", fontSize: 300, lineHeight: 1, color: '#0b1d3a', ...outlined('#ffd23f', 8) })}>10</div>
+          <div style={{ ...abs({ left: 470, top: 470 }), animation: 't5-bob 1.4s ease-in-out 900ms infinite alternate' }}>
+            {circleCrest(crest, t, 240, '12px dashed #111')}
+          </div>
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+// ---------- Nike ----------
+const SWOOSH = 'M8 78 C 30 100 70 92 196 22 C 92 74 52 86 36 72 C 26 62 30 46 46 28 C 18 44 -4 62 8 78 Z'
+export function Nike({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Anton', sans-serif", fontStyle: 'italic', letterSpacing: 1 }
+  return (
+    <div style={FULL}>
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={160} wordSize={140} c={{ word: '#FFFFFF', big: '#d4ff00', line: '#FFFFFF', who: '#bdbdbd' }}>
+        {/* the swoosh drawing itself, the crest riding on it */}
+        <div style={{ position: 'relative', width: 900, height: 600 }}>
+          <svg viewBox="0 0 200 100" width="900" height="450" aria-hidden="true" style={{ ...abs({ left: 0, top: 120 }), animation: 't7-swoosh 700ms 200ms cubic-bezier(.3,0,.2,1) both' }}>
+            <path d={SWOOSH} fill="#FFFFFF" />
+          </svg>
+          <div style={{ ...abs({ left: 120, top: 0 }), animation: 'hp-pop 600ms 800ms both' }}>
+            {circleCrest(crest, t, 300, '12px solid #d4ff00')}
+          </div>
+          <div style={{ ...abs({ left: 450, top: 40 }), fontFamily: "'Anton', sans-serif", fontStyle: 'italic', fontSize: 86, lineHeight: 0.95, color: '#d4ff00', animation: 'hp-fade-up 500ms 1000ms both' }}>JUST<br />DO IT.</div>
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+// ---------- Bluey ----------
+export function Bluey({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Bowlby One SC', 'Anton', sans-serif" }
+  return (
+    <div style={FULL}>
+      {/* a backyard: a fence and a big shady tree */}
+      <div style={abs({ left: 0, right: 0, top: 1060, height: 130, background: 'repeating-linear-gradient(90deg, #f3e3c3 0 70px, #d9c39a 70px 76px)' })} />
+      <div style={abs({ left: 760, top: 900, width: 60, height: 360, background: '#8d6e63' })} />
+      <div style={abs({ left: 620, top: 700, width: 360, height: 280, borderRadius: '50%', background: '#7cb342' })} />
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={150} wordSize={110} c={{ word: '#FFFFFF', big: '#2b4fa0', line: '#1d3570', who: '#1d3570', wordExtra: outlined('#2b4fa0', 12), bigExtra: outlined('#FFFFFF', 10) }}>
+        <div style={{ fontFamily: "'Bowlby One SC', sans-serif", fontSize: 130, color: '#88cafc', ...outlined('#1d3570', 12), animation: 'hp-pop 600ms 200ms both' }}>Bluey</div>
+        {/* keepy uppy: a balloon with the crest, floating */}
+        <div style={{ position: 'relative', width: 480, height: 620, animation: 'hp-pop 700ms 300ms both' }}>
+          <div style={{ ...abs({ inset: 0 }), animation: 't7-float 1.6s ease-in-out 1s infinite alternate' }}>
+            <div style={abs({ left: 238, top: 440, width: 4, height: 180, background: '#555' })} />
+            <div style={abs({ left: 20, top: 0, width: 440, height: 480, borderRadius: '50% 50% 48% 48%', background: 'radial-gradient(circle at 35% 30%, #ff8a80 0%, #e53935 60%, #b71c1c 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' })}>
+              {circleCrest(crest, t, 280, '12px solid #FFFFFF')}
+            </div>
+            <div style={abs({ left: 222, top: 470, width: 36, height: 26, background: '#b71c1c', clipPath: 'polygon(50% 0, 100% 100%, 0 100%)' })} />
+          </div>
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+export const THEME7_VIEWS = { hotwheels: HotWheels, barbie: Barbie, ninjaturtles: NinjaTurtles, godzilla: Godzilla, powerrangers: PowerRangers, captainplanet: CaptainPlanet, heman: HeMan, messi: Messi, nike: Nike, bluey: Bluey }
+
+const stars = (rain, colors, delay = 150) => rain(40, 'star5', colors, { vy: 1.5, vyr: 2, r: 10, rr: 8, sw: 0.8, spread: 1.4, spin: 0.08, delay })
+
+// ---------- effect setups ----------
+export const THEME7_FX = {
+  hotwheels({ rain }) {
+    rain(60, 'c', ['#ff7f00', '#ffd200', '#c8102e'], { vy: 2, vyr: 3, r: 14, rr: 10, sw: 1, spread: 1.5 })
+    stars(rain, ['#ffd200', '#FFFFFF'])
+  },
+  barbie({ rain, rise }) {
+    rise(80, 'heart', ['#FFFFFF', '#ff4fa3', '#ffd1e8', '#e0218a'], { vy: 1.6, vyr: 2.4, r: 12, rr: 14, sw: 1.2, delay: 150 })
+    stars(rain, ['#FFFFFF', '#ffd1e8'])
+  },
+  ninjaturtles({ rain }) {
+    rain(100, 'c', ['#1e6fd9', '#d32f2f', '#ff8f00', '#8e24aa', '#7cff3a'], { vy: 2.4, vyr: 3, r: 8, rr: 6, sw: 1.4, spread: 1.6 })
+  },
+  godzilla({ w, h, parts, R }) {
+    for (let i = 0; i < 30; i++) parts.push({ kind: 'puff', x: R(0, w * 0.5), y: h * 0.82 + R(-40, 40), vx: R(-1.5, 1.5), vy: R(-1.4, -0.3), r: R(40, 90), c: '#9e9e9e', life: 160, max: 160, delay: 80 + Math.floor(R(0, 30)) })
+    for (let i = 0; i < 80; i++) parts.push({ kind: 'c', x: w * 0.22 + R(-120, 120), y: h * 0.84, vx: R(-10, 10), vy: R(-18, -6), r: R(5, 11), c: ['#424242', '#616161', '#ffd54f'][i % 3], rot: R(0, 6), g: 0.5, life: 200, delay: 80 })
+  },
+  powerrangers({ rain }) {
+    rain(100, 'star5', ['#d50000', '#1565c0', '#ffd600', '#ff4fa3', '#00c853', '#FFFFFF'], { vy: 2, vyr: 3, r: 12, rr: 10, sw: 1, spread: 1.5, spin: 0.06 })
+  },
+  captainplanet({ rain }) {
+    rain(100, 'c', ['#43a047', '#e53935', '#eceff1', '#1e88e5', '#ff4fa3'], { vy: 2, vyr: 3, r: 8, rr: 6, sw: 1.2, spread: 1.6 })
+    stars(rain, ['#FFFFFF', '#ffd23f'])
+  },
+  heman({ rain }) {
+    rain(60, 'star5', ['#fff59d', '#ffd23f', '#FFFFFF'], { vy: 2, vyr: 3, r: 14, rr: 10, sw: 1, spread: 1.5, spin: 0.06 })
+    stars(rain, ['#ffd23f', '#e1bee7'])
+  },
+  messi({ rain }) {
+    rain(120, 'c', ['#75aadb', '#FFFFFF', '#ffd23f'], { vy: 2.2, vyr: 3, r: 8, rr: 6, sw: 1.4, spread: 1.6 })
+    stars(rain, ['#ffd23f'])
+  },
+  nike({ rain }) {
+    rain(80, 'c', ['#FFFFFF', '#d4ff00', '#ff6a00'], { vy: 2.4, vyr: 3, r: 7, rr: 6, sw: 1.2, spread: 1.5, delay: 60 })
+  },
+  bluey({ rain }) {
+    rain(80, 'leaf', ['#7cb342', '#9ccc65', '#c5e1a5'], { vy: 1.4, vyr: 2, r: 14, rr: 8, sw: 1.6, spread: 1.5, spin: 0.08 })
+    rain(60, 'c', ['#88cafc', '#2b4fa0', '#e53935', '#ffd23f'], { vy: 2, vyr: 3, r: 8, rr: 6, sw: 1.2, spread: 1.5, delay: 100 })
+  },
+}

@@ -132,8 +132,23 @@ export const CELEBRATION_GROUPS = [
     title: 'Retro',
     styles: [
       ['cassette', 'Cassette Tape', 'A mixtape with spinning reels'],
-      ['videostore', 'Video Rental Night', 'A tape and its case: BE KIND, REWIND!'],
-      ['slushie', 'Slushie', 'A frozen drink with a straw: BRAIN FREEZE!'],
+      ['videostore', 'Blockbuster Video', 'A rental tape and its case: BE KIND, REWIND!'],
+      ['slushie', 'Slurpee', 'A Slurpee with a straw: BRAIN FREEZE!'],
+    ],
+  },
+  {
+    title: 'Brands and Shows',
+    styles: [
+      ['hotwheels', 'Hot Wheels', 'An orange loop and a racing car'],
+      ['barbie', 'Barbie', 'Hot pink and a rhinestone ring'],
+      ['ninjaturtles', 'Ninja Turtles', 'A pizza and four masks: COWABUNGA!'],
+      ['godzilla', 'Godzilla', 'A giant foot stomps the city'],
+      ['powerrangers', 'Power Rangers', 'Six bolts round a power coin'],
+      ['captainplanet', 'Captain Planet', 'The Earth and five ring colours'],
+      ['heman', 'He-Man', 'A raised sword: I HAVE THE POWER!'],
+      ['messi', 'Messi', 'The number 10 shirt: GOLAZO!'],
+      ['nike', 'Nike', 'The swoosh: JUST DO IT'],
+      ['bluey', 'Bluey', 'A backyard balloon: KEEPY UPPY!'],
     ],
   },
 ]

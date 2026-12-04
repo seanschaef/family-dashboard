@@ -61,8 +61,9 @@ const FULL = { position: 'absolute', inset: 0, overflow: 'hidden' }
 const COLUMN = { position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }
 export const whoStyle = (color = '#FFFFFF', shadow = '0 2px 0 rgba(0,0,0,0.6)') => ({ fontSize: 32, fontWeight: 800, color, textShadow: shadow })
 export const circleCrest = (crest, t, size, ring, extra = {}) => (
-  <div style={{ width: size, height: size, borderRadius: '50%', background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', border: ring, ...extra }}>
-    <Crest src={crest} house={t} size={size * 0.72} />
+  // overflow hidden: square crest images keep their corners inside the ring.
+  <div style={{ width: size, height: size, borderRadius: '50%', background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', border: ring, overflow: 'hidden', ...extra }}>
+    <Crest src={crest} house={t} size={size * 0.66} />
   </div>
 )
 export const outlined = (stroke, width = 8) => ({ WebkitTextStroke: `${width}px ${stroke}`, paintOrder: 'stroke fill' })
