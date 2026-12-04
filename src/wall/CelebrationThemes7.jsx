@@ -411,8 +411,10 @@ export function ShowMe({ big, line, who, word }) {
     <div style={FULL}>
       <Stack word={word} big={big} line={line} who={who} font={font} pad={110} wordSize={110} c={{ word: '#FFFFFF', big: '#2f7fd6', line: '#FFFFFF', who: '#cfd8e3', wordExtra: outlined('#1a4f9c', 8), bigExtra: outlined('#FFFFFF', 6) }}>
         {/* star wipe: the picture spins and grows out of a star */}
-        <div style={{ width: 1000, height: 1000, animation: 't7-starclip 1100ms 200ms ease-out both' }}>
-          <img src="/celebrations/showme.png" alt="" style={{ width: 1000, height: 1000, objectFit: 'contain', display: 'block', animation: 't7-starwipe 1100ms 200ms cubic-bezier(.2,1.2,.4,1) both, t5-bob 900ms ease-in-out 1500ms infinite alternate' }} />
+        <div style={{ position: 'relative', width: 1000, height: 1000, animation: 't7-starclip 1100ms 200ms ease-out both' }}>
+          {/* fallback lettering under the picture, seen only if the file is missing */}
+          <div style={{ ...abs({ inset: 0 }), display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontFamily: "'Anton', sans-serif", fontSize: 190, lineHeight: 1, color: '#2f7fd6' }}>SHOW ME WHAT YOU GOT</div>
+          <img src="/celebrations/showme.png" alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} style={{ position: 'relative', width: 1000, height: 1000, objectFit: 'contain', display: 'block', animation: 't7-starwipe 1100ms 200ms cubic-bezier(.2,1.2,.4,1) both, t5-bob 900ms ease-in-out 1500ms infinite alternate' }} />
         </div>
       </Stack>
     </div>
