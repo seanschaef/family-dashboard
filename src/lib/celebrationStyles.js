@@ -117,6 +117,7 @@ export const CELEBRATION_GROUPS = [
     title: 'Silly and Seasonal',
     styles: [
       ['santa', 'Santa Claus', 'HO HO HO! Your crest on his belt'],
+      ['pickle', 'Pickle', 'A jar with your crest; a pickle pops out: BIG DILL!'],
       ['santabeach', 'Santa on Vacation', 'A pool ring, sunglasses and a beach'],
       ['pirates', 'Pirates', 'A treasure chest: ARRR!'],
       ['french', 'The French', 'A beret and baguettes: OOH LA LA!'],

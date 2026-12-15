@@ -16,10 +16,11 @@ import { Stack, FULL, abs } from './CelebrationThemes5.jsx'
 //   nike         - the swoosh: JUST DO IT
 //   bluey        - a backyard and a balloon kept up
 //   onepiece     - the open sea, a straw hat and a WANTED poster with the crest
+//   pickle       - a jar of pickles with the crest on the label, a pickle pops out
 //   showme       - a picture the family supplied (public/celebrations/showme.png,
 //                  kept only on the wall, never committed) star-wipes in
 
-export const THEME7_STYLES = ['hotwheels', 'barbie', 'ninjaturtles', 'godzilla', 'powerrangers', 'captainplanet', 'heman', 'messi', 'nike', 'bluey', 'onepiece', 'showme']
+export const THEME7_STYLES = ['hotwheels', 'barbie', 'ninjaturtles', 'godzilla', 'powerrangers', 'captainplanet', 'heman', 'messi', 'nike', 'bluey', 'onepiece', 'showme', 'pickle']
 
 export const THEME7_WORDS = {
   hotwheels: ['ZOOM!', 'LOOP THE LOOP!', 'TRACK STAR!', 'FULL THROTTLE!', 'SPEED DEMON!', 'NITRO BOOST!', 'VROOOM!', 'HOT LAP!', 'DIE-CAST CHAMPION!', 'FINISH LINE FIRST!', 'ORANGE TRACK HERO!'],
@@ -32,6 +33,7 @@ export const THEME7_WORDS = {
   messi: ['GOLAZO!', 'GOAT!', 'GOOOOAL!', 'PURE MAGIC!', 'NUMBER 10!', 'DRIBBLE KING!', 'LEFT FOOT LEGEND!', 'VAMOS!', 'WORLD CHAMPION!', 'LA PULGA!', 'MESSI MAGIC!'],
   nike: ['JUST DID IT!', 'JUST DO IT!', 'SWOOSH!', 'VICTORY!', 'AIR TIME!', 'NO FINISH LINE!', 'BUILT TO WIN!', 'GAME ON!', 'FIRST PLACE FEET!', 'WINNING STREAK!', 'GOLD STANDARD!'],
   onepiece: ['KING OF THE PIRATES!', 'SET SAIL!', 'NAKAMA!', 'GRAND LINE GLORY!', 'BOUNTY RAISED!', 'STRAW HAT CREW!', 'TREASURE HUNTER!', 'NEW WORLD READY!', 'ONE PIECE FOUND!', 'FULL SAIL!', 'MOST WANTED!'],
+  pickle: ['BIG DILL!', 'KIND OF A BIG DILL!', 'DILL-IGHTFUL!', 'PICKLE POWER!', 'YOU RELISH-ED IT!', 'NO PICKLE TOO BIG!', 'BRINE TIME!', 'CRUNCH TIME!', 'DILL WITH IT!', 'PICKLED PERFECTION!', 'OUT OF A PICKLE!'],
   showme: ['SHOW ME WHAT YOU GOT!', 'I LIKE WHAT YOU GOT!', 'GOOD JOB!', 'DISQUALIFIED? NOPE!', 'GET SCHWIFTY!', 'WUBBA LUBBA DUB DUB!', 'YOU GOT IT!', 'NAILED IT!'],
   bluey: ['FOR REAL LIFE!', 'KEEPY UPPY!', 'HOOROO!', 'WACKADOO!', 'BONZA!', 'LET’S PLAY!', 'DANCE MODE!', 'MAGIC CLAW!', 'BEST GAME EVER!', 'HOORAY!', 'BIG WIN, MATE!'],
 }
@@ -47,6 +49,7 @@ export const THEME7_BACKDROP = {
   messi: 'linear-gradient(180deg, #0b1d3a 0%, #13315e 55%, #2e8b3a 55%, #1f6b2a 100%)',
   nike: 'linear-gradient(180deg, #000 0%, #1a1a1a 100%)',
   onepiece: 'linear-gradient(180deg, #4fb3ff 0%, #a8dcff 52%, #1976d2 52%, #0d47a1 100%)',
+  pickle: 'radial-gradient(circle at 50% 38%, #f1f8d8 0%, #b5d96a 50%, #4c7d1f 100%)',
   showme: 'radial-gradient(circle at 50% 42%, #353b49 0%, #262b36 60%, #171a21 100%)',
   bluey: 'linear-gradient(180deg, #8fd3ff 0%, #c9ecff 62%, #b8d86a 62%, #93bf45 100%)',
 }
@@ -59,6 +62,9 @@ export const THEME7_KEYFRAMES = `
 @keyframes t7-flash{0%,100%{opacity:.25}50%{opacity:1}}
 @keyframes t7-starwipe{0%{transform:scale(0) rotate(-540deg);opacity:0}70%{transform:scale(1.08) rotate(10deg);opacity:1}85%{transform:scale(.97) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
 @keyframes t7-starclip{from{clip-path:polygon(50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%)}60%{clip-path:polygon(50% -40%,68% 22%,140% 25%,82% 65%,105% 140%,50% 95%,-5% 140%,18% 65%,-40% 25%,32% 22%)}to{clip-path:polygon(50% -200%,200% -100%,300% 50%,200% 200%,100% 300%,50% 300%,-100% 300%,-200% 50%,-200% -100%,-100% -200%)}}
+@keyframes t7-popup{0%{transform:translateY(260px) rotate(0)}45%{transform:translateY(-70px) rotate(-8deg)}60%{transform:translateY(-40px) rotate(6deg)}100%{transform:translateY(-55px) rotate(0)}}
+@keyframes t7-lid{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(-260px,-120px) rotate(-32deg)}}
+@keyframes t7-wave{from{transform:rotate(-25deg)}to{transform:rotate(20deg)}}
 @keyframes t7-swoosh{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 `
 
@@ -421,7 +427,71 @@ export function ShowMe({ big, line, who, word }) {
   )
 }
 
-export const THEME7_VIEWS = { showme: ShowMe, onepiece: OnePiece, hotwheels: HotWheels, barbie: Barbie, ninjaturtles: NinjaTurtles, godzilla: Godzilla, powerrangers: PowerRangers, captainplanet: CaptainPlanet, heman: HeMan, messi: Messi, nike: Nike, bluey: Bluey }
+// ---------- Pickle ----------
+// An original pickle: bumpy and green, with a grin and waving arms.
+function PickleGuy({ w = 200 }) {
+  const bumps = [[46, 70], [112, 92], [58, 150], [120, 190], [50, 236], [104, 272], [80, 120], [86, 222]]
+  return (
+    <svg viewBox="0 0 200 360" width={w} height={w * 1.8} aria-hidden="true" style={{ overflow: 'visible' }}>
+      <g style={{ transformOrigin: '30px 170px', animation: 't7-wave 500ms ease-in-out infinite alternate' }}>
+        <path d="M30 170 Q-10 130 -20 90" fill="none" stroke="#2e5d1b" strokeWidth="9" strokeLinecap="round" />
+        <circle cx="-20" cy="86" r="13" fill="#7cb342" stroke="#2e5d1b" strokeWidth="5" />
+      </g>
+      <g style={{ transformOrigin: '170px 170px', animation: 't7-wave 500ms ease-in-out 250ms infinite alternate-reverse' }}>
+        <path d="M170 170 Q210 130 220 90" fill="none" stroke="#2e5d1b" strokeWidth="9" strokeLinecap="round" />
+        <circle cx="220" cy="86" r="13" fill="#7cb342" stroke="#2e5d1b" strokeWidth="5" />
+      </g>
+      <rect x="22" y="10" width="156" height="340" rx="78" fill="#6aa84f" stroke="#2e5d1b" strokeWidth="8" />
+      <rect x="44" y="34" width="28" height="120" rx="14" fill="#a5d66f" opacity="0.6" />
+      {bumps.map(([x, y], i) => <circle key={i} cx={x + 10} cy={y} r="7" fill="#4f8a35" />)}
+      <circle cx="74" cy="120" r="22" fill="#FFFFFF" stroke="#2e5d1b" strokeWidth="5" />
+      <circle cx="126" cy="120" r="22" fill="#FFFFFF" stroke="#2e5d1b" strokeWidth="5" />
+      <circle cx="78" cy="124" r="10" fill="#1b1b1b" />
+      <circle cx="122" cy="124" r="10" fill="#1b1b1b" />
+      <circle cx="81" cy="120" r="3.5" fill="#FFFFFF" />
+      <circle cx="125" cy="120" r="3.5" fill="#FFFFFF" />
+      <ellipse cx="56" cy="160" rx="12" ry="7" fill="#ff8a80" opacity="0.7" />
+      <ellipse cx="144" cy="160" rx="12" ry="7" fill="#ff8a80" opacity="0.7" />
+      <path d="M68 166 Q100 206 132 166 Z" fill="#7a1f1f" stroke="#2e5d1b" strokeWidth="5" strokeLinejoin="round" />
+      <path d="M86 186 Q100 196 114 186" fill="#ff6f8f" />
+    </svg>
+  )
+}
+
+export function Pickle({ t, big, line, crest, who, word }) {
+  const font = { fontFamily: "'Bowlby One SC', 'Anton', sans-serif" }
+  return (
+    <div style={FULL}>
+      {/* deli checkerboard along the bottom */}
+      <div style={abs({ left: 0, right: 0, bottom: 0, height: 240, background: 'repeating-conic-gradient(#2e5d1b 0 25%, #f1f8d8 0 50%) 0 0 / 80px 80px', opacity: 0.35 })} />
+      <Stack word={word} big={big} line={line} who={who} font={font} pad={130} wordSize={112} c={{ word: '#FFFFFF', big: '#2e5d1b', line: '#1f3f12', who: '#1f3f12', wordExtra: outlined('#2e5d1b', 12), bigExtra: outlined('#FFFFFF', 10) }}>
+        <div style={{ position: 'relative', width: 640, height: 900, animation: 'hp-pop 700ms 200ms both' }}>
+          {/* the pickle pops out of the jar and waves */}
+          <div style={{ ...abs({ left: 220, top: 40 }), animation: 't7-popup 900ms 700ms cubic-bezier(.3,1.4,.5,1) both' }}>
+            <div style={{ animation: 't5-bob 700ms ease-in-out 1600ms infinite alternate' }}><PickleGuy w={200} /></div>
+          </div>
+          {/* the jar: glass, brine, pickles inside, the crest on the label */}
+          <div style={abs({ left: 70, top: 300, width: 500, height: 580, borderRadius: '70px 70px 90px 90px', background: 'linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(214,230,120,0.85) 18%, rgba(170,200,70,0.9) 100%)', border: '12px solid rgba(255,255,255,0.85)', boxSizing: 'border-box', overflow: 'hidden', boxShadow: '0 24px 40px rgba(0,0,0,0.25)' })}>
+            {[[40, 120, -12], [330, 110, 14], [60, 380, 8], [340, 380, -10], [190, 430, 4]].map(([x, y, r], i) => (
+              <div key={i} style={abs({ left: x, top: y, width: 90, height: 170, borderRadius: 45, background: '#5c9a3c', border: '5px solid #2e5d1b', transform: `rotate(${r}deg)` })} />
+            ))}
+            {[[120, 60], [380, 220], [90, 300], [300, 480]].map(([x, y], i) => (
+              <div key={`d${i}`} style={abs({ left: x, top: y, width: 50, height: 8, background: '#2e5d1b', borderRadius: 4, transform: `rotate(${i * 40}deg)`, opacity: 0.7 })} />
+            ))}
+            <div style={abs({ left: 0, right: 0, top: 150, height: 290, background: '#fff8e1', borderTop: '8px solid #c62828', borderBottom: '8px solid #c62828', display: 'flex', alignItems: 'center', justifyContent: 'center' })}>
+              {circleCrest(crest, t, 250, '10px solid #2e5d1b')}
+            </div>
+            <div style={abs({ left: 28, top: 20, width: 34, height: 520, borderRadius: 17, background: 'rgba(255,255,255,0.35)' })} />
+          </div>
+          {/* the lid, flipped off */}
+          <div style={{ ...abs({ left: 90, top: 250, width: 460, height: 80, borderRadius: 16, background: 'repeating-linear-gradient(90deg, #d4a017 0 18px, #b8860b 18px 24px)', border: '6px solid #7a5a05', boxSizing: 'border-box' }), animation: 't7-lid 500ms 600ms cubic-bezier(.3,1.3,.5,1) both' }} />
+        </div>
+      </Stack>
+    </div>
+  )
+}
+
+export const THEME7_VIEWS = { pickle: Pickle, showme: ShowMe, onepiece: OnePiece, hotwheels: HotWheels, barbie: Barbie, ninjaturtles: NinjaTurtles, godzilla: Godzilla, powerrangers: PowerRangers, captainplanet: CaptainPlanet, heman: HeMan, messi: Messi, nike: Nike, bluey: Bluey }
 
 const stars = (rain, colors, delay = 150) => rain(40, 'star5', colors, { vy: 1.5, vyr: 2, r: 10, rr: 8, sw: 0.8, spread: 1.4, spin: 0.08, delay })
 
@@ -463,6 +533,11 @@ export const THEME7_FX = {
   onepiece({ w, h, parts, R, rain }) {
     for (let i = 0; i < 70; i++) parts.push({ kind: 'coin', x: w / 2 + R(-200, 200), y: h * 0.45, vx: R(-10, 10), vy: R(-24, -10), r: R(13, 20), c: '#FFD23F', rot: R(0, 6), spin: 0.18, g: 0.5, life: 300, delay: 60 + Math.floor(R(0, 3)) * 50 })
     rain(60, 'c', ['#d32f2f', '#f2c94c', '#FFFFFF'], { vy: 2, vyr: 3, r: 8, rr: 6, sw: 1.2, spread: 1.5, delay: 100 })
+  },
+  pickle({ rain, rise }) {
+    rise(60, 'bubble', ['#FFFFFF', '#f1f8d8'], { vy: 1.4, vyr: 2.2, r: 8, rr: 14, sw: 1.2, delay: 200 })
+    rain(70, 'leaf', ['#2e5d1b', '#7cb342', '#c5e1a5'], { vy: 1.4, vyr: 2, r: 14, rr: 8, sw: 1.6, spread: 1.5, spin: 0.08 })
+    rain(60, 'c', ['#6aa84f', '#d4a017', '#c62828', '#FFFFFF'], { vy: 2, vyr: 3, r: 8, rr: 6, sw: 1.2, spread: 1.5, delay: 120 })
   },
   showme({ rain }) {
     rain(110, 'c', ['#2f7fd6', '#1a4f9c', '#f2d16b', '#FFFFFF'], { vy: 2.2, vyr: 3, r: 9, rr: 7, sw: 1.3, spread: 1.6, delay: 250 })
