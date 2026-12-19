@@ -120,12 +120,95 @@ function Snow({ count = 70 }) {
   return <canvas ref={ref} width={W} height={H} style={{ position: 'absolute', inset: 0, width: W, height: H }} />
 }
 
-function Snowdrift() {
+// ---------- snow that piles up ----------
+// The bottom of the wall slowly fills with snow (faster in some spots, so it
+// drifts), until it buries the tabs. Rub or swipe it with a finger to clear it.
+// Only the snow itself catches touches: above its surface, taps go through.
+const COL = 12 // px per column of snow
+const COLS = Math.ceil(W / COL) + 1
+const BASE = 26 // the thin drift that's always there
+const MAX = 380 // never deeper than this
+const RATE = 22 // px an hour, on average
+const KEY = 'wall-snow-pile'
+const lumpy = (i) => 0.7 + 0.3 * Math.sin(i * 0.37) + 0.2 * Math.sin(i * 0.11 + 1.3) + 0.12 * Math.sin(i * 1.7)
+
+function loadPile() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null')
+    if (saved && Array.isArray(saved.h) && saved.h.length === COLS) return saved
+  } catch { /* start fresh */ }
+  return { h: Array.from({ length: COLS }, () => BASE), at: Date.now() }
+}
+const savePile = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)) } catch { /* full */ } }
+
+// Let it snow for some hours since the last update (also catches up after a restart).
+function grow(p, now = Date.now()) {
+  const hours = Math.max(0, Math.min(24, (now - p.at) / 3600000))
+  return { h: p.h.map((v, i) => Math.min(MAX * (0.8 + 0.2 * lumpy(i)), v + RATE * hours * lumpy(i))), at: now }
+}
+
+// The snow's outline as a clip-path polygon (smoothed a little).
+function outline(h, boxH) {
+  const pts = h.map((v, i) => {
+    const a = h[Math.max(0, i - 1)]
+    const b = h[Math.min(h.length - 1, i + 1)]
+    const y = boxH - (a + 2 * v + b) / 4
+    return `${Math.min(W, i * COL)}px ${y.toFixed(1)}px`
+  })
+  return `polygon(0px ${boxH}px, ${pts.join(', ')}, ${W}px ${boxH}px)`
+}
+
+function SnowPile() {
+  // (?snowhours=6 in the address adds that much snow at once, for testing.)
+  const [pile, setPile] = useState(() => {
+    const p = grow(loadPile())
+    const extra = Number(new URLSearchParams(window.location.search).get('snowhours')) || 0
+    return extra > 0 ? grow({ ...p, at: p.at - extra * 3600000 }, p.at) : p
+  })
+  const ref = useRef(null)
+  const down = useRef(false)
+
+  // Keep snowing: a little more every minute.
+  useEffect(() => {
+    const t = setInterval(() => setPile((p) => grow(p)), 60000)
+    return () => clearInterval(t)
+  }, [])
+  useEffect(() => savePile(pile), [pile])
+
+  // Brush snow away round a touch point.
+  const brush = (e) => {
+    const box = ref.current?.getBoundingClientRect()
+    if (!box) return
+    const k = box.width / W
+    const x = (e.clientX - box.left) / k
+    const R = 80
+    setPile((p) => ({
+      at: p.at,
+      h: p.h.map((v, i) => {
+        const d = Math.abs(i * COL - x)
+        return d > R ? v : Math.max(0, v - 70 * (1 - d / R))
+      }),
+    }))
+  }
+  const boxH = MAX + 40
   return (
-    <svg viewBox={`0 0 ${W} 60`} width={W} height={60} preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', left: 0, bottom: 0 }}>
-      <path d={`M0 60 L0 34 Q 90 12 180 30 T 360 28 T 540 32 T 720 24 T 900 32 T ${W} 26 L ${W} 60 Z`} fill="#f4f8fb" />
-      <path d={`M0 34 Q 90 12 180 30 T 360 28 T 540 32 T 720 24 T 900 32 T ${W} 26`} fill="none" stroke="#c9d8e6" strokeWidth="3" />
-    </svg>
+    <div style={{ position: 'absolute', left: 0, bottom: 0, width: W, height: boxH, filter: 'drop-shadow(0 -2px 3px rgba(110,140,170,0.55))', pointerEvents: 'none' }}>
+      <div
+        ref={ref}
+        onPointerDown={(e) => { down.current = true; e.currentTarget.setPointerCapture?.(e.pointerId); brush(e) }}
+        onPointerMove={(e) => { if (down.current) brush(e) }}
+        onPointerUp={() => { down.current = false }}
+        onPointerCancel={() => { down.current = false }}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'auto',
+          touchAction: 'none',
+          background: 'linear-gradient(180deg, #ffffff 0%, #f3f7fb 55%, #dfe8f1 100%)',
+          clipPath: outline(pile.h, boxH),
+        }}
+      />
+    </div>
   )
 }
 
@@ -141,7 +224,7 @@ export default function ChristmasDecor() {
     <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
       <style>{'@keyframes xm-twinkle{0%,100%{opacity:1}50%{opacity:.45}}'}</style>
       <Snow />
-      <Snowdrift />
+      <SnowPile />
       <Garland />
       {/* a wreath on a ribbon in the gap between the clock and the weather */}
       <div style={{ position: 'absolute', left: 348, top: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
