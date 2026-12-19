@@ -128,7 +128,7 @@ const COL = 12 // px per column of snow
 const COLS = Math.ceil(W / COL) + 1
 const BASE = 26 // the thin drift that's always there
 const MAX = 380 // never deeper than this
-const RATE = 22 // px an hour, on average
+const RATE = 30 // px an hour, on average
 const KEY = 'wall-snow-pile'
 const lumpy = (i) => 0.78 + 0.16 * Math.sin(i * 0.19) + 0.1 * Math.sin(i * 0.067 + 1.3) + 0.04 * Math.sin(i * 0.43)
 
@@ -225,7 +225,7 @@ function SnowPile() {
 // through the day. Rub or tap a cap to knock it off.
 const CAP_KEY = 'wall-snow-caps'
 const CAP_MAX = 46
-const CAP_RATE = 5 // px an hour
+const CAP_RATE = 7 // px an hour
 const capKey = (r) => `${Math.round(r.x / 20)}-${Math.round(r.y / 20)}-${Math.round(r.w / 20)}`
 const clearParam = () => new URLSearchParams(window.location.search).get('snowclear') || ''
 const loadCaps = () => {
