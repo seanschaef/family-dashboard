@@ -5,6 +5,7 @@ import { C } from '../theme.js'
 import { useWallNightTheme } from '../lib/theme.jsx'
 import NightScreen from './NightScreen.jsx'
 import Celebration from './Celebration.jsx'
+import ChristmasDecor from './ChristmasDecor.jsx'
 import { useDbOffline } from '../lib/offlineCache.js'
 
 const FRAME_W = 1080
@@ -111,6 +112,8 @@ export default function WallLayout() {
               Can't reach the database · showing saved info
             </div>
           )}
+          {/* December: garland, wreaths and snow over the layout (taps pass through). */}
+          <ChristmasDecor />
           {/* Points celebration: on top of every wall page. */}
           <Celebration />
         </div>
