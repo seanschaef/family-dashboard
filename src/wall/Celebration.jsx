@@ -747,7 +747,7 @@ export default function Celebration() {
   const comicBg = look.style === 'comic' ? { backgroundImage: `radial-gradient(${t.fx[1]} 22%, transparent 24%)`, backgroundSize: '34px 34px', backgroundColor: t.fx[3] } : {}
 
   return (
-    <div onClick={() => setQueue((q) => q.slice(1))} style={{ position: 'fixed', inset: 0, zIndex: 200, background: BACKDROP[look.style], ...comicBg, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+    <div data-no-snow onClick={() => setQueue((q) => q.slice(1))} style={{ position: 'fixed', inset: 0, zIndex: 200, background: BACKDROP[look.style], ...comicBg, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
       <style>{KEYFRAMES + THEME_KEYFRAMES + THEME2_KEYFRAMES + THEME3_KEYFRAMES + THEME4_KEYFRAMES + THEME5_KEYFRAMES + THEME6_KEYFRAMES + THEME7_KEYFRAMES}</style>
       <View key={current.id} {...props} />
       {fx && <Effects key={`fx-${current.id}`} mode={fx} colors={t.fx} />}

@@ -130,7 +130,7 @@ const BASE = 26 // the thin drift that's always there
 const MAX = 380 // never deeper than this
 const RATE = 22 // px an hour, on average
 const KEY = 'wall-snow-pile'
-const lumpy = (i) => 0.7 + 0.3 * Math.sin(i * 0.37) + 0.2 * Math.sin(i * 0.11 + 1.3) + 0.12 * Math.sin(i * 1.7)
+const lumpy = (i) => 0.78 + 0.16 * Math.sin(i * 0.19) + 0.1 * Math.sin(i * 0.067 + 1.3) + 0.04 * Math.sin(i * 0.43)
 
 function loadPile() {
   try {
@@ -150,9 +150,15 @@ function grow(p, now = Date.now()) {
 // The snow's outline as a clip-path polygon (smoothed a little).
 function outline(h, boxH) {
   const pts = h.map((v, i) => {
-    const a = h[Math.max(0, i - 1)]
-    const b = h[Math.min(h.length - 1, i + 1)]
-    const y = boxH - (a + 2 * v + b) / 4
+    let sum = 0
+    let n = 0
+    for (let j = -3; j <= 3; j++) {
+      const k = Math.min(h.length - 1, Math.max(0, i + j))
+      const wgt = 4 - Math.abs(j)
+      sum += h[k] * wgt
+      n += wgt
+    }
+    const y = boxH - sum / n
     return `${Math.min(W, i * COL)}px ${y.toFixed(1)}px`
   })
   return `polygon(0px ${boxH}px, ${pts.join(', ')}, ${W}px ${boxH}px)`
@@ -212,8 +218,83 @@ function SnowPile() {
   )
 }
 
+
+// ---------- snow on top of the windows ----------
+// Each window (the white cards) collects a cap of snow that gets deeper
+// through the day. Rub or tap a cap to knock it off.
+const CAP_KEY = 'wall-snow-caps'
+const CAP_MAX = 46
+const CAP_RATE = 5 // px an hour
+const capKey = (r) => `${Math.round(r.x / 20)}-${Math.round(r.y / 20)}-${Math.round(r.w / 20)}`
+const loadCaps = () => { try { return JSON.parse(localStorage.getItem(CAP_KEY) || '{}') } catch { return {} } }
+
+// The windows on the page now: card-styled boxes (28px corners, 2px border),
+// not inside a pop-up or the celebration, not inside another window.
+function findWindows(frame) {
+  const box = frame.getBoundingClientRect()
+  const k = box.width / W
+  const out = []
+  frame.querySelectorAll('div, button').forEach((el) => {
+    if (el.offsetWidth < 220 || el.offsetHeight < 90) return
+    if (el.closest('[role="dialog"], [data-no-snow]')) return
+    const cs = getComputedStyle(el)
+    if (cs.borderTopLeftRadius !== '28px' || cs.borderTopWidth !== '2px') return
+    if (out.some((o) => o.el.contains(el))) return
+    const r = el.getBoundingClientRect()
+    out.push({ el, x: (r.left - box.left) / k, y: (r.top - box.top) / k, w: r.width / k })
+  })
+  return out.map(({ x, y, w }) => ({ x, y, w }))
+}
+
+function capPath(w, h, seed) {
+  const n = Math.max(6, Math.round(w / 40))
+  let d = `M 0 ${h}`
+  for (let i = 0; i <= n; i++) {
+    const x = (i / n) * w
+    const edge = Math.min(1, Math.min(i, n - i) / 1.5)
+    const y = h - h * edge * (0.75 + 0.25 * Math.sin(i * 1.3 + seed))
+    d += ` L ${x.toFixed(1)} ${y.toFixed(1)}`
+  }
+  return `${d} L ${w} ${h} Z`
+}
+
+function SnowCaps({ frameRef }) {
+  const [wins, setWins] = useState([])
+  const [cleared, setCleared] = useState(loadCaps)
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => {
+    const scan = () => {
+      const frame = frameRef.current?.parentElement
+      if (frame) setWins(findWindows(frame))
+      setNow(Date.now())
+    }
+    const first = setTimeout(scan, 1500)
+    const t = setInterval(scan, 15000)
+    return () => { clearTimeout(first); clearInterval(t) }
+  }, [frameRef])
+  useEffect(() => { try { localStorage.setItem(CAP_KEY, JSON.stringify(cleared)) } catch { /* full */ } }, [cleared])
+
+  // A window we haven't seen before starts with a few hours of snow on it.
+  const start = (key) => cleared[key] ?? now - 4 * 3600000
+  const knock = (key) => setCleared((c) => ({ ...c, [key]: Date.now() }))
+  return wins.map((r, i) => {
+    const key = capKey(r)
+    const h = Math.min(CAP_MAX, Math.max(0, (now - start(key)) / 3600000 * CAP_RATE))
+    if (h < 3) return null
+    const cw = r.w - 30
+    return (
+      <svg key={key} viewBox={`0 0 ${cw} ${h + 4}`} width={cw} height={h + 4}
+        onPointerDown={() => knock(key)} onPointerEnter={(e) => { if (e.buttons) knock(key) }}
+        style={{ position: 'absolute', left: r.x + 15, top: r.y - h + 2, pointerEvents: 'auto', touchAction: 'none', overflow: 'visible', filter: 'drop-shadow(0 -1px 2px rgba(110,140,170,0.6))' }}>
+        <path d={capPath(cw, h + 4, i * 2.1)} fill="#f7fafd" />
+      </svg>
+    )
+  })
+}
+
 export default function ChristmasDecor() {
   const [on, setOn] = useState(isDecember)
+  const rootRef = useRef(null)
   // Check each hour, so it comes down by itself on New Year's Day.
   useEffect(() => {
     const t = setInterval(() => setOn(isDecember()), 3600000)
@@ -221,9 +302,10 @@ export default function ChristmasDecor() {
   }, [])
   if (!on) return null
   return (
-    <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
+    <div ref={rootRef} aria-hidden="true" data-no-snow style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
       <style>{'@keyframes xm-twinkle{0%,100%{opacity:1}50%{opacity:.45}}'}</style>
       <Snow />
+      <SnowCaps frameRef={rootRef} />
       <SnowPile />
       <Garland />
       {/* a wreath on a ribbon in the gap between the clock and the weather */}
