@@ -5,7 +5,7 @@ import { PhoneHeader } from './parts.jsx'
 import { useMembers } from '../lib/members.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import { popIn, fadeIn } from '../lib/popIn.js'
-import { useChores, addChore, updateChore, removeChore, assigneesOf, isEachChore } from '../lib/chores.js'
+import { useChores, useChoreLogs, addChore, updateChore, removeChore, setChoreArchived, isArchived, finishedOn, assigneesOf, isEachChore } from '../lib/chores.js'
 
 const REPEATS = [
   { label: 'Once', value: 'once' },
@@ -36,10 +36,18 @@ function Field({ label, children }) {
   )
 }
 
+const rowStyle = { display: 'flex', alignItems: 'center', gap: 10, background: C.card, border: `2px solid ${C.border}`, borderRadius: 14, padding: 12 }
+const linkBtn = (color) => ({ all: 'unset', cursor: 'pointer', fontSize: 14, fontWeight: 700, color })
+const shortDate = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })
+
 export default function Chores() {
   const { members, nameFor, petName } = useMembers()
   const { configured } = useAuth()
   const { rows: chores } = useChores()
+  const { rows: logs } = useChoreLogs()
+  const [showArchived, setShowArchived] = useState(false)
+  const current = chores.filter((c) => !isArchived(c, logs))
+  const archived = chores.filter((c) => isArchived(c, logs))
   const [name, setName] = useState('')
   const [who, setWho] = useState([]) // member keys; empty = anyone
   const [mode, setMode] = useState('each')
@@ -177,22 +185,49 @@ export default function Chores() {
       {editing ? <div style={{ fontSize: 14, color: C.muted }}>Editing a chore…</div> : form}
       {!configured && <div style={{ fontSize: 13, color: C.muted }}>Connect Supabase to save chores.</div>}
 
-      <div style={{ fontSize: 18, fontWeight: 800, paddingTop: 8 }}>All Chores</div>
-      {chores.length === 0 ? (
-        <div style={{ fontSize: 15, color: C.muted }}>No chores yet.</div>
+      <div style={{ fontSize: 18, fontWeight: 800, paddingTop: 8 }}>Current Chores</div>
+      {current.length === 0 ? (
+        <div style={{ fontSize: 15, color: C.muted }}>{chores.length ? 'No current chores.' : 'No chores yet.'}</div>
       ) : (
-        chores.map((c) => (
-          <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 10, background: C.card, border: `2px solid ${C.border}`, borderRadius: 14, padding: 12 }}>
-            <div style={{ flexGrow: 1 }}>
-              <div style={{ fontSize: 16, fontWeight: 600 }}>{c.title}</div>
-              <div style={{ fontSize: 13, color: C.muted }}>
-                {c.tag === 'pet' ? `${petName || 'Pet'} · ` : ''}{whoLabel(c)} · {repeatLabel(c)}{c.points ? ` · ${c.points} pts` : ''}
+        current.map((c) => {
+          const done = finishedOn(c, logs)
+          return (
+            <div key={c.id} style={rowStyle}>
+              <div style={{ flexGrow: 1 }}>
+                <div style={{ fontSize: 16, fontWeight: 600 }}>{c.title}</div>
+                <div style={{ fontSize: 13, color: C.muted }}>
+                  {c.tag === 'pet' ? `${petName || 'Pet'} · ` : ''}{whoLabel(c)} · {repeatLabel(c)}{c.points ? ` · ${c.points} pts` : ''}{done ? ` · done ${shortDate(done)}, archives itself after a week` : ''}
+                </div>
               </div>
+              <button type="button" onClick={() => startEdit(c)} style={linkBtn(C.tealText)}>Edit</button>
+              <button type="button" onClick={() => setChoreArchived(c.id, true)} style={linkBtn(C.muted)}>Archive</button>
             </div>
-            <button type="button" onClick={() => startEdit(c)} style={{ all: 'unset', cursor: 'pointer', fontSize: 14, fontWeight: 700, color: C.tealText }}>Edit</button>
-            <button type="button" onClick={() => { if (window.confirm(`Delete “${c.title}”? Points already earned for it are kept.`)) removeChore(c.id) }} style={{ all: 'unset', cursor: 'pointer', fontSize: 14, fontWeight: 700, color: C.danger }}>Delete</button>
-          </div>
-        ))
+          )
+        })
+      )}
+
+      {archived.length > 0 && (
+        <button type="button" onClick={() => setShowArchived((v) => !v)} style={{ all: 'unset', cursor: 'pointer', fontSize: 16, fontWeight: 800, paddingTop: 8, color: C.ink }}>
+          Archived ({archived.length}) {showArchived ? '▾' : '▸'}
+        </button>
+      )}
+      {showArchived && (
+        <>
+          <div style={{ fontSize: 13, color: C.muted, marginTop: -6 }}>Off every list. Points already earned are kept. One-off chores move here a week after they’re done.</div>
+          {archived.map((c) => {
+            const done = finishedOn(c, logs)
+            return (
+              <div key={c.id} style={{ ...rowStyle, opacity: 0.75 }}>
+                <div style={{ flexGrow: 1 }}>
+                  <div style={{ fontSize: 16, fontWeight: 600 }}>{c.title}</div>
+                  <div style={{ fontSize: 13, color: C.muted }}>{whoLabel(c)} · {done ? `done ${shortDate(done)}` : repeatLabel(c)}</div>
+                </div>
+                {!done && <button type="button" onClick={() => setChoreArchived(c.id, false)} style={linkBtn(C.tealText)}>Restore</button>}
+                <button type="button" onClick={() => { if (window.confirm(`Delete “${c.title}” for good? Points already earned for it are kept.`)) removeChore(c.id) }} style={linkBtn(C.danger)}>Delete</button>
+              </div>
+            )
+          })}
+        </>
       )}
 
       {editing && (

@@ -143,6 +143,29 @@ export const addChore = (fields) => insertRow('chores', choreFields(fields))
 export const updateChore = (id, fields) => updateRow('chores', id, choreFields(fields))
 export const removeChore = (id) => deleteRow('chores', id)
 
+// Archived chores (active = false) are off every list but keep their history.
+export const setChoreArchived = (id, archived) => updateRow('chores', id, { active: !archived })
+
+// How many days a finished one-off chore stays on the phone's chore list.
+export const ONE_OFF_KEEP_DAYS = 7
+
+// The date a one-off chore was finished (its latest tick), or null.
+export function finishedOn(chore, logs) {
+  if (chore.repeat !== 'once') return null
+  const dates = logs.filter((l) => l.chore_id === chore.id).map((l) => l.log_date).sort()
+  return dates.length ? dates[dates.length - 1] : null
+}
+
+// Is a chore archived: put away by hand, or a one-off finished over a week ago?
+export function isArchived(chore, logs, iso = todayISO()) {
+  if (!chore.active) return true
+  const done = finishedOn(chore, logs)
+  if (!done) return false
+  const cutoff = new Date(iso + 'T00:00:00')
+  cutoff.setDate(cutoff.getDate() - ONE_OFF_KEEP_DAYS)
+  return new Date(done + 'T00:00:00') <= cutoff
+}
+
 // Toggle a chore's completion for a date. memberKey is who is ticking it: for
 // an 'each' chore only their own tick changes; otherwise the single shared
 // tick is set (credited to whoever tapped) or cleared for everyone.
