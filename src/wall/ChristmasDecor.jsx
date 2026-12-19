@@ -148,8 +148,8 @@ export default function ChristmasDecor() {
         <div style={{ width: 6, height: 40, background: '#c62828' }} />
         <Wreath size={124} />
       </div>
-      <div style={{ position: 'absolute', left: -14, top: 26 }}><Wreath size={70} bow={false} /></div>
-      <div style={{ position: 'absolute', right: -14, top: 26 }}><Wreath size={70} bow={false} /></div>
+      <div style={{ position: 'absolute', left: -32, top: 30 }}><Wreath size={70} bow={false} /></div>
+      <div style={{ position: 'absolute', right: -32, top: 30 }}><Wreath size={70} bow={false} /></div>
     </div>
   )
 }
