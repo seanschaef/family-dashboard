@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 
 // Christmas dress-up for the wall in December: a garland of lights along the
 // top, a wreath hanging in the gap by the clock, small wreaths in the top
@@ -249,6 +250,10 @@ function findWindows(frame) {
     if (cs.borderTopLeftRadius !== '28px' || cs.borderTopWidth !== '2px') return
     if (out.some((o) => o.el.contains(el))) return
     const r = el.getBoundingClientRect()
+    // Only windows you can actually see: a rotating window's hidden slides
+    // (moved aside, faded out or hidden) don't get snow of their own.
+    const hit = document.elementsFromPoint(r.left + r.width / 2, r.top + Math.min(40, r.height / 2))
+    if (!hit.includes(el)) return
     out.push({ el, x: (r.left - box.left) / k, y: (r.top - box.top) / k, w: r.width / k })
   })
   return out.map(({ x, y, w }) => ({ x, y, w }))
@@ -266,7 +271,7 @@ function capPath(w, h, seed) {
   return `${d} L ${w} ${h} Z`
 }
 
-function SnowCaps({ frameRef }) {
+function SnowCaps({ frameRef, path }) {
   const [wins, setWins] = useState([])
   const [cleared, setCleared] = useState(loadCaps)
   const [now, setNow] = useState(Date.now())
@@ -276,10 +281,12 @@ function SnowCaps({ frameRef }) {
       if (frame) setWins(findWindows(frame))
       setNow(Date.now())
     }
-    const first = setTimeout(scan, 1500)
-    const t = setInterval(scan, 15000)
+    // On a new page, drop the old page's snow at once and look again shortly.
+    setWins([])
+    const first = setTimeout(scan, 700)
+    const t = setInterval(scan, 5000)
     return () => { clearTimeout(first); clearInterval(t) }
-  }, [frameRef])
+  }, [frameRef, path])
   useEffect(() => { try { localStorage.setItem(CAP_KEY, JSON.stringify(cleared)) } catch { /* full */ } }, [cleared])
 
   // A window we haven't seen before starts with a few hours of snow on it.
@@ -310,6 +317,7 @@ function SnowCaps({ frameRef }) {
 export default function ChristmasDecor() {
   const [on, setOn] = useState(isDecember)
   const rootRef = useRef(null)
+  const { pathname: path } = useLocation()
   // Check each hour, so it comes down by itself on New Year's Day.
   useEffect(() => {
     const t = setInterval(() => setOn(isDecember()), 3600000)
@@ -320,7 +328,7 @@ export default function ChristmasDecor() {
     <div ref={rootRef} aria-hidden="true" data-no-snow style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
       <style>{'@keyframes xm-twinkle{0%,100%{opacity:1}50%{opacity:.45}}'}</style>
       <Snow />
-      <SnowCaps frameRef={rootRef} />
+      <SnowCaps frameRef={rootRef} path={path} />
       <SnowPile />
       <Garland />
       {/* a wreath on a ribbon in the gap between the clock and the weather */}
