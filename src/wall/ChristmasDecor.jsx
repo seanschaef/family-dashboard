@@ -167,7 +167,8 @@ function outline(h, boxH) {
 function SnowPile() {
   // (?snowhours=6 in the address adds that much snow at once, for testing.)
   const [pile, setPile] = useState(() => {
-    const p = grow(loadPile())
+    let p = grow(loadPile())
+    if (['pile', 'all'].includes(clearParam())) p = { h: Array.from({ length: COLS }, () => BASE), at: Date.now() }
     const extra = Number(new URLSearchParams(window.location.search).get('snowhours')) || 0
     return extra > 0 ? grow({ ...p, at: p.at - extra * 3600000 }, p.at) : p
   })
@@ -226,7 +227,14 @@ const CAP_KEY = 'wall-snow-caps'
 const CAP_MAX = 46
 const CAP_RATE = 5 // px an hour
 const capKey = (r) => `${Math.round(r.x / 20)}-${Math.round(r.y / 20)}-${Math.round(r.w / 20)}`
-const loadCaps = () => { try { return JSON.parse(localStorage.getItem(CAP_KEY) || '{}') } catch { return {} } }
+const clearParam = () => new URLSearchParams(window.location.search).get('snowclear') || ''
+const loadCaps = () => {
+  let c = {}
+  try { c = JSON.parse(localStorage.getItem(CAP_KEY) || '{}') } catch { /* start fresh */ }
+  // __all: when every cap was last knocked off at once.
+  if (['caps', 'all'].includes(clearParam())) c = { __all: Date.now() }
+  return c
+}
 
 // The windows on the page now: card-styled boxes (28px corners, 2px border),
 // not inside a pop-up or the celebration, not inside another window.
@@ -275,7 +283,7 @@ function SnowCaps({ frameRef }) {
   useEffect(() => { try { localStorage.setItem(CAP_KEY, JSON.stringify(cleared)) } catch { /* full */ } }, [cleared])
 
   // A window we haven't seen before starts with a few hours of snow on it.
-  const start = (key) => cleared[key] ?? now - 4 * 3600000
+  const start = (key) => Math.max(cleared[key] ?? now - 4 * 3600000, cleared.__all || 0)
   const knock = (key) => setCleared((c) => ({ ...c, [key]: Date.now() }))
   return wins.map((r, i) => {
     const key = capKey(r)
@@ -283,11 +291,18 @@ function SnowCaps({ frameRef }) {
     if (h < 3) return null
     const cw = r.w - 30
     return (
-      <svg key={key} viewBox={`0 0 ${cw} ${h + 4}`} width={cw} height={h + 4}
-        onPointerDown={() => knock(key)} onPointerEnter={(e) => { if (e.buttons) knock(key) }}
-        style={{ position: 'absolute', left: r.x + 15, top: r.y - h + 2, pointerEvents: 'auto', touchAction: 'none', overflow: 'visible', filter: 'drop-shadow(0 -1px 2px rgba(110,140,170,0.6))' }}>
-        <path d={capPath(cw, h + 4, i * 2.1)} fill="#f7fafd" />
-      </svg>
+      // The touch area reaches well above and below the snow, so a thin cap is
+      // still easy to hit; a swipe along a row of windows clears them all.
+      <div key={key}
+        onPointerDown={(e) => { e.currentTarget.releasePointerCapture?.(e.pointerId); knock(key) }}
+        onPointerEnter={(e) => { if (e.buttons) knock(key) }}
+        onPointerMove={(e) => { if (e.buttons) knock(key) }}
+        style={{ position: 'absolute', left: r.x + 15, top: r.y - h - 28, width: cw, height: h + 60, pointerEvents: 'auto', touchAction: 'none' }}>
+        <svg viewBox={`0 0 ${cw} ${h + 4}`} width={cw} height={h + 4}
+          style={{ position: 'absolute', left: 0, top: 30, overflow: 'visible', filter: 'drop-shadow(0 -1px 2px rgba(110,140,170,0.6))' }}>
+          <path d={capPath(cw, h + 4, i * 2.1)} fill="#f7fafd" />
+        </svg>
+      </div>
     )
   })
 }
