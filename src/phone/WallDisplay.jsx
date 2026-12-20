@@ -82,24 +82,28 @@ export default function WallDisplay() {
       </div>
 
       <div style={card}>
-        <div style={sect}>DARK MODE AT NIGHT</div>
+        <div style={sect}>DARK MODE</div>
         <label style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 16, fontWeight: 600 }}>
           <input type="checkbox" checked={s.dark_enabled} onChange={(e) => set('dark_enabled')(e.target.checked)} />
           Switch the wall to dark colours
         </label>
         <div style={{ opacity: s.dark_enabled ? 1 : 0.5, pointerEvents: s.dark_enabled ? 'auto' : 'none', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 15 }}>
-            <input type="radio" name="darkwhen" checked={s.dark_follow_sun !== false} onChange={() => set('dark_follow_sun')(true)} style={{ marginTop: 3 }} />
+            <input type="radio" name="darkwhen" checked={!s.dark_always && s.dark_follow_sun !== false} onChange={() => { set('dark_always')(false); set('dark_follow_sun')(true) }} style={{ marginTop: 3 }} />
             <span>
               From sunset to sunrise in Edmonton
               <span style={{ display: 'block', fontSize: 13, color: C.muted }}>Today: dark at {sunText(sunTimes().sunset)}, light at {sunText(sunTimes(new Date(Date.now() + 86400000)).sunrise)}</span>
             </span>
           </label>
           <label style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 15 }}>
-            <input type="radio" name="darkwhen" checked={s.dark_follow_sun === false} onChange={() => set('dark_follow_sun')(false)} />
+            <input type="radio" name="darkwhen" checked={!s.dark_always && s.dark_follow_sun === false} onChange={() => { set('dark_always')(false); set('dark_follow_sun')(false) }} />
             At set times
           </label>
-          {s.dark_follow_sun === false && (
+          <label style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 15 }}>
+            <input type="radio" name="darkwhen" checked={!!s.dark_always} onChange={() => set('dark_always')(true)} />
+            All the time
+          </label>
+          {!s.dark_always && s.dark_follow_sun === false && (
             <>
               <TimeField label="Dark from" value={s.dark_start} onChange={set('dark_start')} />
               <TimeField label="Light again at" value={s.dark_end} onChange={set('dark_end')} />

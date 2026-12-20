@@ -93,13 +93,13 @@ export function inWindow(start, end, now = new Date()) {
 // every minute and re-reading the schedule when it changes on a phone.
 export function useWallNightTheme() {
   const { setWallTheme } = useTheme()
-  const [sched, setSched] = useState({ dark_enabled: true, dark_follow_sun: true, dark_start: '19:30', dark_end: '07:00' })
+  const [sched, setSched] = useState({ dark_enabled: true, dark_follow_sun: true, dark_start: '19:30', dark_end: '07:00', dark_always: false })
 
   useEffect(() => {
     if (!isSupabaseConfigured) return undefined
     let active = true
     const load = async () => {
-      const { data } = await supabase.from('wall_settings').select('dark_enabled, dark_follow_sun, dark_start, dark_end').limit(1).maybeSingle()
+      const { data } = await supabase.from('wall_settings').select('dark_enabled, dark_follow_sun, dark_start, dark_end, dark_always').limit(1).maybeSingle()
       if (active && data) setSched(data)
     }
     load()
@@ -114,7 +114,7 @@ export function useWallNightTheme() {
   }, [])
 
   useEffect(() => {
-    const night = () => (sched.dark_follow_sun !== false ? !isDaylight() : inWindow(sched.dark_start, sched.dark_end))
+    const night = () => sched.dark_always || (sched.dark_follow_sun !== false ? !isDaylight() : inWindow(sched.dark_start, sched.dark_end))
     const tick = () => setWallTheme(sched.dark_enabled && night() ? 'dark' : 'light')
     tick()
     const id = setInterval(tick, 30000)
