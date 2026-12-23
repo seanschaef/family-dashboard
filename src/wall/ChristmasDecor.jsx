@@ -134,13 +134,13 @@ const COLS = Math.ceil(W / COL) + 1
 const BASE = 26 // the thin drift it starts with
 const MAX = 380 // it never snows deeper than this...
 const HEAP = 500 // ...but it can be pushed into heaps this high
-const RATE = 30 // px an hour, on average
+const RATE = 36 // px an hour, on average
 const KEY = 'wall-snow-pile'
 
 const CAP_COL = 10 // px per column on a window
 const CAP_MAX = 46
 const CAP_HEAP = 90
-const CAP_RATE = 7
+const CAP_RATE = 8.4 // px an hour
 const CAP_KEY = 'wall-snow-caps-2'
 
 const FINGER = 26 // half the width a finger pushes
