@@ -3,8 +3,9 @@ import { useLocation } from 'react-router-dom'
 
 // Christmas dress-up for the wall in December: a garland of lights along the
 // top, a wreath hanging in the gap by the clock, small wreaths in the top
-// corners, gentle snow over everything and a snowdrift along the bottom.
-// It sits on top of the normal layout and lets every tap through.
+// corners, gentle snow over everything, and snow that piles up until someone
+// shovels it. It sits on top of the normal layout; only the snow that has piled
+// up and the shovel catch touches.
 
 const W = 1080
 const H = 1920
@@ -122,120 +123,128 @@ function Snow({ count = 70 }) {
 }
 
 // ---------- snow that piles up ----------
-// The bottom of the wall slowly fills with snow (faster in some spots, so it
-// drifts), until it buries the tabs. Rub or swipe it with a finger to clear it.
-// Only the snow itself catches touches: above its surface, taps go through.
-const COL = 12 // px per column of snow
+// Snow builds up along the bottom of the wall (until it buries the tabs) and
+// on top of every window. A finger only pushes it around: sideways into heaps,
+// or off the end of a window, where it drops onto the drift below. Getting rid
+// of it takes the shovel, which hangs in the right-hand margin.
+// Both kinds are rows of column heights, saved with the time they last grew.
+const HOUR = 3600000
+const COL = 12 // px per column of the drift along the bottom
 const COLS = Math.ceil(W / COL) + 1
-const BASE = 26 // the thin drift that's always there
-const MAX = 380 // never deeper than this
+const BASE = 26 // the thin drift it starts with
+const MAX = 380 // it never snows deeper than this...
+const HEAP = 500 // ...but it can be pushed into heaps this high
 const RATE = 30 // px an hour, on average
 const KEY = 'wall-snow-pile'
+
+const CAP_COL = 10 // px per column on a window
+const CAP_MAX = 46
+const CAP_HEAP = 90
+const CAP_RATE = 7
+const CAP_KEY = 'wall-snow-caps-2'
+
+const FINGER = 26 // half the width a finger pushes
 const lumpy = (i) => 0.78 + 0.16 * Math.sin(i * 0.19) + 0.1 * Math.sin(i * 0.067 + 1.3) + 0.04 * Math.sin(i * 0.43)
+const param = (name) => new URLSearchParams(window.location.search).get(name) || ''
+const read = (key) => { try { return JSON.parse(localStorage.getItem(key) || 'null') } catch { return null } }
 
-function loadPile() {
+// Let it snow since the last update (this also catches up after a restart).
+// Heaps already deeper than it can snow stay as they are.
+function growPile(p, now) {
+  const hours = Math.max(0, Math.min(24, (now - p.at) / HOUR))
+  return { h: p.h.map((v, i) => Math.max(v, Math.min(MAX * (0.8 + 0.2 * lumpy(i)), v + RATE * hours * lumpy(i)))), at: now }
+}
+function growCap(c, now) {
+  const more = Math.max(0, (now - c.at) / HOUR) * CAP_RATE
+  return { h: c.h.map((v) => Math.max(v, Math.min(CAP_MAX, v + more))), at: now }
+}
+
+// ?snowclear=caps|pile|all clears snow and ?snowhours=6 adds some, on loading.
+function loadSnow() {
+  const now = Date.now()
+  const clear = param('snowclear')
+  const saved = read(KEY)
+  let pile = saved?.h?.length === COLS && !['pile', 'all'].includes(clear) ? saved : { h: Array(COLS).fill(BASE), at: now }
+  const caps = ['caps', 'all'].includes(clear) ? { __all: now } : read(CAP_KEY) || {}
+  const extra = Number(param('snowhours')) || 0
+  if (extra > 0) pile = { ...pile, at: pile.at - extra * HOUR }
+  return { pile: growPile(pile, now), caps }
+}
+function saveSnow({ pile, caps }) {
+  const round = (x) => ({ h: x.h.map((v) => Math.round(v * 10) / 10), at: x.at })
+  const out = Object.fromEntries(Object.entries(caps).map(([k, c]) => [k, c.h ? round(c) : c]))
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || 'null')
-    if (saved && Array.isArray(saved.h) && saved.h.length === COLS) return saved
-  } catch { /* start fresh */ }
-  return { h: Array.from({ length: COLS }, () => BASE), at: Date.now() }
-}
-const savePile = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)) } catch { /* full */ } }
-
-// Let it snow for some hours since the last update (also catches up after a restart).
-function grow(p, now = Date.now()) {
-  const hours = Math.max(0, Math.min(24, (now - p.at) / 3600000))
-  return { h: p.h.map((v, i) => Math.min(MAX * (0.8 + 0.2 * lumpy(i)), v + RATE * hours * lumpy(i))), at: now }
+    localStorage.setItem(KEY, JSON.stringify(round(pile)))
+    localStorage.setItem(CAP_KEY, JSON.stringify(out))
+  } catch { /* full */ }
 }
 
-// The snow's outline as a clip-path polygon (smoothed a little).
+// One window's snow now. A window not seen before starts with up to four
+// hours of snow (less if every window was cleared more recently than that).
+function capNow(caps, key, w, now) {
+  const c = caps[key]
+  if (c?.h) return growCap(c, now)
+  const hours = Math.min(4, (now - (caps.__all || 0)) / HOUR)
+  return { h: Array(Math.max(2, Math.round(w / CAP_COL) + 1)).fill(hours * CAP_RATE), at: now }
+}
+
+// Push snow from x0 to x1: everything above `level` in the finger's way ends up
+// just ahead of it, and heaps that get too steep slump. Nothing is lost except
+// what goes over an open end; that amount is returned as { left, right }.
+function push(h, col, x0, x1, level, { slope, heap, open }) {
+  const dir = Math.sign(x1 - x0)
+  const off = { left: 0, right: 0 }
+  if (!dir) return off
+  const lo = Math.max(0, Math.ceil((Math.min(x0, x1) - FINGER) / col))
+  const hi = Math.min(h.length - 1, Math.floor((Math.max(x0, x1) + FINGER) / col))
+  let moved = 0
+  for (let i = lo; i <= hi; i++) {
+    const take = Math.max(0, h[i] - Math.max(0, level))
+    h[i] -= take
+    moved += take
+  }
+  if (!moved) return off
+  const spill = (i, amount) => {
+    if (i >= 0 && i < h.length) h[i] += amount
+    else if (open) off[i < 0 ? 'left' : 'right'] += amount
+    else h[i < 0 ? 0 : h.length - 1] += amount
+  }
+  const ahead = dir > 0 ? hi + 1 : lo - 1
+  for (let n = 0; n < 5; n++) spill(ahead + n * dir, moved / 5)
+  // Slump, only near the finger, so shovelled walls elsewhere stand.
+  const from = Math.max(0, Math.min(ahead, h.length - 1) - 25)
+  const to = Math.min(h.length - 1, from + 50)
+  for (let pass = 0; pass < 14; pass++) {
+    for (let i = from; i < to; i++) {
+      const extra = Math.abs(h[i] - h[i + 1]) - slope
+      if (extra <= 0) continue
+      const s = Math.sign(h[i] - h[i + 1]) * (extra / 2)
+      h[i] -= s
+      h[i + 1] += s
+    }
+  }
+  for (let i = 0; i < h.length; i++) h[i] = Math.min(heap, h[i])
+  return off
+}
+
+// The drift's outline as a clip-path polygon (smoothed a little).
 function outline(h, boxH) {
   const pts = h.map((v, i) => {
     let sum = 0
     let n = 0
-    for (let j = -3; j <= 3; j++) {
-      const k = Math.min(h.length - 1, Math.max(0, i + j))
-      const wgt = 4 - Math.abs(j)
-      sum += h[k] * wgt
+    for (let j = -2; j <= 2; j++) {
+      const wgt = 3 - Math.abs(j)
+      sum += h[Math.min(h.length - 1, Math.max(0, i + j))] * wgt
       n += wgt
     }
-    const y = boxH - sum / n
-    return `${Math.min(W, i * COL)}px ${y.toFixed(1)}px`
+    return `${Math.min(W, i * COL)}px ${(boxH - (v <= 0 ? 0 : sum / n)).toFixed(1)}px`
   })
   return `polygon(0px ${boxH}px, ${pts.join(', ')}, ${W}px ${boxH}px)`
 }
 
-function SnowPile() {
-  // (?snowhours=6 in the address adds that much snow at once, for testing.)
-  const [pile, setPile] = useState(() => {
-    let p = grow(loadPile())
-    if (['pile', 'all'].includes(clearParam())) p = { h: Array.from({ length: COLS }, () => BASE), at: Date.now() }
-    const extra = Number(new URLSearchParams(window.location.search).get('snowhours')) || 0
-    return extra > 0 ? grow({ ...p, at: p.at - extra * 3600000 }, p.at) : p
-  })
-  const ref = useRef(null)
-  const down = useRef(false)
-
-  // Keep snowing: a little more every minute.
-  useEffect(() => {
-    const t = setInterval(() => setPile((p) => grow(p)), 60000)
-    return () => clearInterval(t)
-  }, [])
-  useEffect(() => savePile(pile), [pile])
-
-  // Brush snow away round a touch point.
-  const brush = (e) => {
-    const box = ref.current?.getBoundingClientRect()
-    if (!box) return
-    const k = box.width / W
-    const x = (e.clientX - box.left) / k
-    const R = 80
-    setPile((p) => ({
-      at: p.at,
-      h: p.h.map((v, i) => {
-        const d = Math.abs(i * COL - x)
-        return d > R ? v : Math.max(0, v - 70 * (1 - d / R))
-      }),
-    }))
-  }
-  const boxH = MAX + 40
-  return (
-    <div style={{ position: 'absolute', left: 0, bottom: 0, width: W, height: boxH, filter: 'drop-shadow(0 -2px 3px rgba(110,140,170,0.55))', pointerEvents: 'none' }}>
-      <div
-        ref={ref}
-        onPointerDown={(e) => { down.current = true; e.currentTarget.setPointerCapture?.(e.pointerId); brush(e) }}
-        onPointerMove={(e) => { if (down.current) brush(e) }}
-        onPointerUp={() => { down.current = false }}
-        onPointerCancel={() => { down.current = false }}
-        style={{
-          position: 'absolute',
-          inset: 0,
-          pointerEvents: 'auto',
-          touchAction: 'none',
-          background: 'linear-gradient(180deg, #ffffff 0%, #f3f7fb 55%, #dfe8f1 100%)',
-          clipPath: outline(pile.h, boxH),
-        }}
-      />
-    </div>
-  )
-}
-
-
 // ---------- snow on top of the windows ----------
-// Each window (the white cards) collects a cap of snow that gets deeper
-// through the day. Rub or tap a cap to knock it off.
-const CAP_KEY = 'wall-snow-caps'
-const CAP_MAX = 46
-const CAP_RATE = 7 // px an hour
 const capKey = (r) => `${Math.round(r.x / 20)}-${Math.round(r.y / 20)}-${Math.round(r.w / 20)}`
-const clearParam = () => new URLSearchParams(window.location.search).get('snowclear') || ''
-const loadCaps = () => {
-  let c = {}
-  try { c = JSON.parse(localStorage.getItem(CAP_KEY) || '{}') } catch { /* start fresh */ }
-  // __all: when every cap was last knocked off at once.
-  if (['caps', 'all'].includes(clearParam())) c = { __all: Date.now() }
-  return c
-}
+const capWidth = (r) => r.w - 30
 
 // The windows on the page now: card-styled boxes (28px corners, 2px border),
 // not inside a pop-up or the celebration, not inside another window.
@@ -247,7 +256,7 @@ function findWindows(frame) {
     if (el.offsetWidth < 220 || el.offsetHeight < 90) return
     if (el.closest('[role="dialog"], [data-no-snow]')) return
     const cs = getComputedStyle(el)
-    if (cs.borderTopLeftRadius !== '28px' || cs.borderTopWidth !== '2px') return
+    if (cs.borderTopLeftRadius !== '28px' || Math.round(parseFloat(cs.borderTopWidth)) !== 2) return
     if (out.some((o) => o.el.contains(el))) return
     const r = el.getBoundingClientRect()
     // Only windows you can actually see: a rotating window's hidden slides
@@ -259,22 +268,52 @@ function findWindows(frame) {
   return out.map(({ x, y, w }) => ({ x, y, w }))
 }
 
-function capPath(w, h, seed) {
-  const n = Math.max(6, Math.round(w / 40))
-  let d = `M 0 ${h}`
-  for (let i = 0; i <= n; i++) {
+// The cap's outline from its column heights: lumpy on top, rounded off at the
+// ends, and flat on the window where it has been brushed bare.
+function capPath(heights, w, base, seed) {
+  const n = heights.length - 1
+  const pts = heights.map((v, i) => {
     const x = (i / n) * w
-    const edge = Math.min(1, Math.min(i, n - i) / 1.5)
-    const y = h - h * edge * (0.75 + 0.25 * Math.sin(i * 1.3 + seed))
-    d += ` L ${x.toFixed(1)} ${y.toFixed(1)}`
-  }
-  return `${d} L ${w} ${h} Z`
+    const edge = Math.min(1, Math.min(x, w - x) / 50)
+    const lump = 0.8 + 0.14 * Math.sin(x * 0.033 + seed) + 0.06 * Math.sin(x * 0.081 + seed * 2)
+    return `${x.toFixed(1)} ${(base - v * edge * lump).toFixed(1)}`
+  })
+  return `M 0 ${base} L ${pts.join(' L ')} L ${w} ${base} Z`
 }
 
-function SnowCaps({ frameRef, path }) {
+// ---------- the shovel ----------
+const SHOVEL_W = 110
+const SHOVEL_H = 270
+const GRIP = 160 // where on the shovel the finger holds it (px from its top)
+const BLADE = 52 // half the blade's width
+const PARKED = { x: W - 27, y: 1330, scale: 0.5 }
+
+function ShovelArt() {
+  return (
+    <svg viewBox="0 0 110 270" width={SHOVEL_W} height={SHOVEL_H} aria-hidden="true" style={{ display: 'block', overflow: 'visible' }}>
+      <path d="M33 8 H77 Q83 8 80 16 L64 42 H46 L30 16 Q27 8 33 8 Z" fill="none" stroke="#c62828" strokeWidth="10" strokeLinejoin="round" />
+      <rect x="49" y="38" width="12" height="150" rx="4" fill="#b9844a" stroke="#7a5228" strokeWidth="2" />
+      <path d="M5 188 Q55 172 105 188 L101 252 Q55 268 9 252 Z" fill="#e53935" stroke="#8e1b1b" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M9 252 Q55 268 101 252 L100 262 Q55 278 10 262 Z" fill="#cfd8dc" stroke="#78909c" strokeWidth="2" />
+      <path d="M32 194 L34 248 M55 191 V250 M78 194 L76 248" stroke="#b71c1c" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function PiledSnow({ frameRef, path }) {
+  const [snow] = useState(loadSnow) // changed in place; `redraw` shows it
+  const [now, setNow] = useState(() => Date.now())
   const [wins, setWins] = useState([])
-  const [cleared, setCleared] = useState(loadCaps)
-  const [now, setNow] = useState(Date.now())
+  const [held, setHeld] = useState(null) // the finger holding the shovel, or null
+  const drag = useRef(null) // { cap, x, y } while a finger or the shovel is down
+  const saving = useRef(0)
+
+  const redraw = () => {
+    setNow(Date.now())
+    clearTimeout(saving.current)
+    saving.current = setTimeout(() => saveSnow(snow), 400)
+  }
+
   useEffect(() => {
     const scan = () => {
       const frame = frameRef.current?.parentElement
@@ -287,31 +326,125 @@ function SnowCaps({ frameRef, path }) {
     const t = setInterval(scan, 5000)
     return () => { clearTimeout(first); clearInterval(t) }
   }, [frameRef, path])
-  useEffect(() => { try { localStorage.setItem(CAP_KEY, JSON.stringify(cleared)) } catch { /* full */ } }, [cleared])
 
-  // A window we haven't seen before starts with a few hours of snow on it.
-  const start = (key) => Math.max(cleared[key] ?? now - 4 * 3600000, cleared.__all || 0)
-  const knock = (key) => setCleared((c) => ({ ...c, [key]: Date.now() }))
-  return wins.map((r, i) => {
-    const key = capKey(r)
-    const h = Math.min(CAP_MAX, Math.max(0, (now - start(key)) / 3600000 * CAP_RATE))
-    if (h < 3) return null
-    const cw = r.w - 30
-    return (
-      // The touch area reaches well above and below the snow, so a thin cap is
-      // still easy to hit; a swipe along a row of windows clears them all.
-      <div key={key}
-        onPointerDown={(e) => { e.currentTarget.releasePointerCapture?.(e.pointerId); knock(key) }}
-        onPointerEnter={(e) => { if (e.buttons) knock(key) }}
-        onPointerMove={(e) => { if (e.buttons) knock(key) }}
-        style={{ position: 'absolute', left: r.x + 15, top: r.y - h - 28, width: cw, height: h + 60, pointerEvents: 'auto', touchAction: 'none' }}>
-        <svg viewBox={`0 0 ${cw} ${h + 4}`} width={cw} height={h + 4}
-          style={{ position: 'absolute', left: 0, top: 30, overflow: 'visible', filter: 'drop-shadow(0 -1px 2px rgba(110,140,170,0.6))' }}>
-          <path d={capPath(cw, h + 4, i * 2.1)} fill="#f7fafd" />
-        </svg>
+  useEffect(() => {
+    const t = setInterval(() => { snow.pile = growPile(snow.pile, Date.now()); saveSnow(snow) }, 60000)
+    return () => clearInterval(t)
+  }, [snow])
+
+  // A touch in the wall's own 1080x1920 pixels.
+  const at = (e) => {
+    const box = frameRef.current.getBoundingClientRect()
+    const k = box.width / W
+    return { x: (e.clientX - box.left) / k, y: (e.clientY - box.top) / k }
+  }
+
+  // ---- finger: push it around ----
+  const startPush = (e, cap = null) => {
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    drag.current = { cap, ...at(e) }
+  }
+  const movePush = (e) => {
+    const d = drag.current
+    if (!d || held) return
+    const p = at(e)
+    const t = Date.now()
+    if (d.cap) {
+      const cap = capNow(snow.caps, d.cap.key, d.cap.w, t)
+      const col = d.cap.w / (cap.h.length - 1)
+      const off = push(cap.h, col, d.x - d.cap.x, p.x - d.cap.x, 0, { slope: 9, heap: CAP_HEAP, open: true })
+      snow.caps[d.cap.key] = cap
+      // Over the end of the window: it lands on the drift below.
+      const drop = (x, amount) => {
+        const i = Math.round(x / COL)
+        for (let j = -4; j <= 4; j++) {
+          const k = Math.min(COLS - 1, Math.max(0, i + j))
+          snow.pile.h[k] = Math.min(HEAP, snow.pile.h[k] + (amount * col) / COL / 9)
+        }
+      }
+      if (off.left) drop(d.cap.x - 20, off.left)
+      if (off.right) drop(d.cap.x + d.cap.w + 20, off.right)
+    } else {
+      // Only the snow above the finger moves, so you can skim the top.
+      push(snow.pile.h, COL, d.x, p.x, H - p.y - FINGER, { slope: 22, heap: HEAP, open: false })
+    }
+    drag.current = { ...d, ...p }
+    redraw()
+  }
+  const endPush = () => { drag.current = null }
+
+  // ---- shovel: take it away ----
+  const dig = (x, y) => {
+    const t = Date.now()
+    const top = y + 25
+    const bottom = y + SHOVEL_H - GRIP
+    for (let i = Math.max(0, Math.ceil((x - BLADE) / COL)); i <= Math.min(COLS - 1, (x + BLADE) / COL); i++) {
+      snow.pile.h[i] = Math.min(snow.pile.h[i], Math.max(0, H - bottom))
+    }
+    wins.forEach((r) => {
+      const w = capWidth(r)
+      const left = r.x + 15
+      if (bottom < r.y - CAP_HEAP || top > r.y + 10 || x + BLADE < left || x - BLADE > left + w) return
+      const key = capKey(r)
+      const cap = capNow(snow.caps, key, w, t)
+      const col = w / (cap.h.length - 1)
+      cap.h = cap.h.map((v, i) => (Math.abs(left + i * col - x) <= BLADE ? 0 : v))
+      snow.caps[key] = cap
+    })
+  }
+  const grab = (e) => {
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    const p = at(e)
+    drag.current = p
+    setHeld(p)
+  }
+  const shovel = (e) => {
+    const d = drag.current
+    if (!held || !d) return
+    const p = at(e)
+    // Every step along the way, so a quick sweep leaves no gaps.
+    const n = Math.max(1, Math.ceil(Math.hypot(p.x - d.x, p.y - d.y) / 20))
+    for (let i = 1; i <= n; i++) dig(d.x + ((p.x - d.x) * i) / n, d.y + ((p.y - d.y) * i) / n)
+    drag.current = p
+    setHeld(p)
+    redraw()
+  }
+  const putBack = () => { drag.current = null; setHeld(null) }
+
+  const boxH = HEAP + 20
+  const spot = held ? { ...held, scale: 1 } : PARKED
+  const pushing = { onPointerMove: movePush, onPointerUp: endPush, onPointerCancel: endPush }
+  return (
+    <>
+      {wins.map((r, i) => {
+        const key = capKey(r)
+        const w = capWidth(r)
+        const heights = capNow(snow.caps, key, w, now).h
+        const h = Math.max(...heights)
+        if (h < 3) return null
+        return (
+          // The touch area reaches above and below the snow, so a thin layer
+          // is still easy to get hold of.
+          <div key={key} onPointerDown={(e) => startPush(e, { key, w, x: r.x + 15 })} {...pushing}
+            style={{ position: 'absolute', left: r.x + 15, top: r.y - h - 28, width: w, height: h + 60, pointerEvents: 'auto', touchAction: 'none' }}>
+            <svg viewBox={`0 0 ${w} ${h + 4}`} width={w} height={h + 4}
+              style={{ position: 'absolute', left: 0, top: 30, overflow: 'visible', filter: 'drop-shadow(0 -1px 2px rgba(110,140,170,0.6))' }}>
+              <path d={capPath(heights, w, h + 4, i * 2.1)} fill="#f7fafd" />
+            </svg>
+          </div>
+        )
+      })}
+      {/* the drift: only the snow itself catches touches, not the space above */}
+      <div style={{ position: 'absolute', left: 0, bottom: 0, width: W, height: boxH, filter: 'drop-shadow(0 -2px 3px rgba(110,140,170,0.55))', pointerEvents: 'none' }}>
+        <div onPointerDown={(e) => startPush(e)} {...pushing}
+          style={{ position: 'absolute', inset: 0, pointerEvents: 'auto', touchAction: 'none', background: 'linear-gradient(180deg, #ffffff 0%, #f3f7fb 55%, #dfe8f1 100%)', clipPath: outline(snow.pile.h, boxH) }} />
       </div>
-    )
-  })
+      <div data-shovel onPointerDown={grab} onPointerMove={shovel} onPointerUp={putBack} onPointerCancel={putBack}
+        style={{ position: 'absolute', left: spot.x - SHOVEL_W / 2, top: spot.y - GRIP, width: SHOVEL_W, height: SHOVEL_H, zIndex: 3, pointerEvents: 'auto', touchAction: 'none', cursor: 'grab', transformOrigin: `50% ${GRIP}px`, transform: `scale(${spot.scale})`, transition: held ? 'transform 150ms ease-out' : 'left 450ms ease, top 450ms ease, transform 450ms ease', filter: 'drop-shadow(0 4px 5px rgba(0,0,0,0.45))' }}>
+        <ShovelArt />
+      </div>
+    </>
+  )
 }
 
 export default function ChristmasDecor() {
@@ -328,8 +461,6 @@ export default function ChristmasDecor() {
     <div ref={rootRef} aria-hidden="true" data-no-snow style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
       <style>{'@keyframes xm-twinkle{0%,100%{opacity:1}50%{opacity:.45}}'}</style>
       <Snow />
-      <SnowCaps frameRef={rootRef} path={path} />
-      <SnowPile />
       <Garland />
       {/* a wreath on a ribbon in the gap between the clock and the weather */}
       <div style={{ position: 'absolute', left: 348, top: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -338,6 +469,7 @@ export default function ChristmasDecor() {
       </div>
       <div style={{ position: 'absolute', left: -32, top: 30 }}><Wreath size={70} bow={false} /></div>
       <div style={{ position: 'absolute', right: -32, top: 30 }}><Wreath size={70} bow={false} /></div>
+      <PiledSnow frameRef={rootRef} path={path} />
     </div>
   )
 }
