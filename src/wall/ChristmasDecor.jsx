@@ -462,11 +462,9 @@ export default function ChristmasDecor() {
       <style>{'@keyframes xm-twinkle{0%,100%{opacity:1}50%{opacity:.45}}'}</style>
       <Snow />
       <Garland />
-      {/* a wreath on a ribbon in the gap between the clock and the weather */}
-      <div style={{ position: 'absolute', left: 348, top: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <div style={{ width: 6, height: 40, background: '#c62828' }} />
-        <Wreath size={124} />
-      </div>
+      {/* a wreath between the clock and the weather, below the greeting (which
+          can run the full width of that gap) */}
+      <div style={{ position: 'absolute', left: 396, top: 94 }}><Wreath size={108} /></div>
       <div style={{ position: 'absolute', left: -32, top: 30 }}><Wreath size={70} bow={false} /></div>
       <div style={{ position: 'absolute', right: -32, top: 30 }}><Wreath size={70} bow={false} /></div>
       <PiledSnow frameRef={rootRef} path={path} />
