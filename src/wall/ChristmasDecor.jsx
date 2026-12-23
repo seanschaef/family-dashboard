@@ -126,7 +126,7 @@ function Snow({ count = 70 }) {
 // Snow builds up along the bottom of the wall (until it buries the tabs) and
 // on top of every window. A finger only pushes it around: sideways into heaps,
 // or off the end of a window, where it drops onto the drift below. Getting rid
-// of it takes the shovel, which hangs in the right-hand margin.
+// of it takes the shovel, which stays wherever it was last put down.
 // Both kinds are rows of column heights, saved with the time they last grew.
 const HOUR = 3600000
 const COL = 12 // px per column of the drift along the bottom
@@ -295,7 +295,17 @@ const SHOVEL_W = 110
 const SHOVEL_H = 270
 const GRIP = 160 // where on the shovel the finger holds it (px from its top)
 const BLADE = 52 // half the blade's width
-const PARKED = { x: W - 27, y: 1330, scale: 0.5 }
+const SHOVEL_KEY = 'wall-snow-shovel'
+const RESTING = 0.5 // its size when put down, so it covers less
+// Where it was put down: anywhere, but always wholly on the screen.
+const onScreen = ({ x, y }) => ({
+  x: Math.min(W - 27, Math.max(27, x)),
+  y: Math.min(H - (SHOVEL_H - GRIP) * RESTING, Math.max(GRIP * RESTING, y)),
+})
+const loadShovel = () => {
+  const p = read(SHOVEL_KEY)
+  return Number.isFinite(p?.x) && Number.isFinite(p?.y) ? onScreen(p) : { x: W - 27, y: 1330 }
+}
 
 function ShovelArt() {
   return (
@@ -314,6 +324,7 @@ function PiledSnow({ frameRef, path }) {
   const [now, setNow] = useState(() => Date.now())
   const [wins, setWins] = useState([])
   const [held, setHeld] = useState(null) // the finger holding the shovel, or null
+  const [rest, setRest] = useState(loadShovel) // where the shovel was put down
   const drag = useRef(null) // { cap, x, y } while a finger or the shovel is down
   const saving = useRef(0)
 
@@ -399,7 +410,7 @@ function PiledSnow({ frameRef, path }) {
     e.currentTarget.setPointerCapture?.(e.pointerId)
     const p = at(e)
     drag.current = p
-    setHeld(p)
+    setHeld({ ...p, from: p })
   }
   const shovel = (e) => {
     const d = drag.current
@@ -409,13 +420,24 @@ function PiledSnow({ frameRef, path }) {
     const n = Math.max(1, Math.ceil(Math.hypot(p.x - d.x, p.y - d.y) / 20))
     for (let i = 1; i <= n; i++) dig(d.x + ((p.x - d.x) * i) / n, d.y + ((p.y - d.y) * i) / n)
     drag.current = p
-    setHeld(p)
+    setHeld((was) => was && { ...was, ...p })
     redraw()
   }
-  const putBack = () => { drag.current = null; setHeld(null) }
+  const putDown = (e) => {
+    if (!held) return
+    // A tap that doesn't carry it anywhere leaves it where it was.
+    if (Math.hypot(held.x - held.from.x, held.y - held.from.y) > 8) {
+      const p = onScreen(held)
+      setRest(p)
+      try { localStorage.setItem(SHOVEL_KEY, JSON.stringify(p)) } catch { /* full */ }
+    }
+    drag.current = null
+    setHeld(null)
+    e.currentTarget.releasePointerCapture?.(e.pointerId)
+  }
 
   const boxH = H
-  const spot = held ? { ...held, scale: 1 } : PARKED
+  const spot = held ? { ...held, scale: 1 } : { ...rest, scale: RESTING }
   const pushing = { onPointerMove: movePush, onPointerUp: endPush, onPointerCancel: endPush }
   return (
     <>
@@ -443,8 +465,8 @@ function PiledSnow({ frameRef, path }) {
         <div onPointerDown={(e) => startPush(e)} {...pushing}
           style={{ position: 'absolute', inset: 0, pointerEvents: 'auto', touchAction: 'none', background: 'linear-gradient(180deg, #ffffff 0%, #f3f7fb 55%, #dfe8f1 100%)', clipPath: outline(snow.pile.h, boxH) }} />
       </div>
-      <div data-shovel onPointerDown={grab} onPointerMove={shovel} onPointerUp={putBack} onPointerCancel={putBack}
-        style={{ position: 'absolute', left: spot.x - SHOVEL_W / 2, top: spot.y - GRIP, width: SHOVEL_W, height: SHOVEL_H, zIndex: 3, pointerEvents: 'auto', touchAction: 'none', cursor: 'grab', transformOrigin: `50% ${GRIP}px`, transform: `scale(${spot.scale})`, transition: held ? 'transform 150ms ease-out' : 'left 450ms ease, top 450ms ease, transform 450ms ease', filter: 'drop-shadow(0 4px 5px rgba(0,0,0,0.45))' }}>
+      <div data-shovel onPointerDown={grab} onPointerMove={shovel} onPointerUp={putDown} onPointerCancel={putDown}
+        style={{ position: 'absolute', left: spot.x - SHOVEL_W / 2, top: spot.y - GRIP, width: SHOVEL_W, height: SHOVEL_H, zIndex: 3, pointerEvents: 'auto', touchAction: 'none', cursor: 'grab', transformOrigin: `50% ${GRIP}px`, transform: `scale(${spot.scale})`, transition: held ? 'transform 150ms ease-out' : 'left 200ms ease, top 200ms ease, transform 200ms ease', filter: 'drop-shadow(0 4px 5px rgba(0,0,0,0.45))' }}>
         <ShovelArt />
       </div>
     </>
