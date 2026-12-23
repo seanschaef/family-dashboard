@@ -132,15 +132,15 @@ const HOUR = 3600000
 const COL = 12 // px per column of the drift along the bottom
 const COLS = Math.ceil(W / COL) + 1
 const BASE = 26 // the thin drift it starts with
-const MAX = 380 // it never snows deeper than this...
-const HEAP = 500 // ...but it can be pushed into heaps this high
+const SLOPE = 22 // steepest step between columns before a pushed heap slides
 const RATE = 36 // px an hour, on average
 const KEY = 'wall-snow-pile'
 
 const CAP_COL = 10 // px per column on a window
-const CAP_MAX = 46
-const CAP_HEAP = 90
-const CAP_RATE = 8.4 // px an hour
+const CAP_RATE = 10 // px an hour
+const CAP_SLOPE = 9 // steepest step between columns before snow slides
+// Snow can't stand tall right at the end of a window: it slopes down to it.
+const capRoom = (i, n) => CAP_SLOPE * (Math.min(i, n - 1 - i) + 1)
 const CAP_KEY = 'wall-snow-caps-2'
 
 const FINGER = 26 // half the width a finger pushes
@@ -149,14 +149,14 @@ const param = (name) => new URLSearchParams(window.location.search).get(name) ||
 const read = (key) => { try { return JSON.parse(localStorage.getItem(key) || 'null') } catch { return null } }
 
 // Let it snow since the last update (this also catches up after a restart).
-// Heaps already deeper than it can snow stay as they are.
+// There is no depth limit, short of the top of the screen for the drift.
 function growPile(p, now) {
   const hours = Math.max(0, Math.min(24, (now - p.at) / HOUR))
-  return { h: p.h.map((v, i) => Math.max(v, Math.min(MAX * (0.8 + 0.2 * lumpy(i)), v + RATE * hours * lumpy(i)))), at: now }
+  return { h: p.h.map((v, i) => Math.max(v, Math.min(H, v + RATE * hours * lumpy(i)))), at: now }
 }
 function growCap(c, now) {
   const more = Math.max(0, (now - c.at) / HOUR) * CAP_RATE
-  return { h: c.h.map((v) => Math.max(v, Math.min(CAP_MAX, v + more))), at: now }
+  return { h: c.h.map((v, i) => Math.max(v, Math.min(capRoom(i, c.h.length), v + more))), at: now }
 }
 
 // ?snowclear=caps|pile|all clears snow and ?snowhours=6 adds some, on loading.
@@ -166,6 +166,7 @@ function loadSnow() {
   const saved = read(KEY)
   let pile = saved?.h?.length === COLS && !['pile', 'all'].includes(clear) ? saved : { h: Array(COLS).fill(BASE), at: now }
   const caps = ['caps', 'all'].includes(clear) ? { __all: now } : read(CAP_KEY) || {}
+  Object.values(caps).forEach((c) => { if (c.h) c.h = c.h.map((v, i) => Math.min(v, capRoom(i, c.h.length))) })
   const extra = Number(param('snowhours')) || 0
   if (extra > 0) pile = { ...pile, at: pile.at - extra * HOUR }
   return { pile: growPile(pile, now), caps }
@@ -185,18 +186,20 @@ function capNow(caps, key, w, now) {
   const c = caps[key]
   if (c?.h) return growCap(c, now)
   const hours = Math.min(4, (now - (caps.__all || 0)) / HOUR)
-  return { h: Array(Math.max(2, Math.round(w / CAP_COL) + 1)).fill(hours * CAP_RATE), at: now }
+  const n = Math.max(2, Math.round(w / CAP_COL) + 1)
+  return { h: Array.from({ length: n }, (_, i) => Math.min(capRoom(i, n), hours * CAP_RATE)), at: now }
 }
 
 // Push snow from x0 to x1: everything above `level` in the finger's way ends up
-// just ahead of it, and heaps that get too steep slump. Nothing is lost except
-// what goes over an open end; that amount is returned as { left, right }.
-function push(h, col, x0, x1, level, { slope, heap, open }) {
+// ahead of it, and heaps that get too steep slide. No snow is ever lost: what
+// goes over an open end is returned as { left, right }, to land somewhere else.
+function push(h, col, x0, x1, level, { slope, open }) {
   const dir = Math.sign(x1 - x0)
   const off = { left: 0, right: 0 }
   if (!dir) return off
+  const last = h.length - 1
   const lo = Math.max(0, Math.ceil((Math.min(x0, x1) - FINGER) / col))
-  const hi = Math.min(h.length - 1, Math.floor((Math.max(x0, x1) + FINGER) / col))
+  const hi = Math.min(last, Math.floor((Math.max(x0, x1) + FINGER) / col))
   let moved = 0
   for (let i = lo; i <= hi; i++) {
     const take = Math.max(0, h[i] - Math.max(0, level))
@@ -204,17 +207,17 @@ function push(h, col, x0, x1, level, { slope, heap, open }) {
     moved += take
   }
   if (!moved) return off
-  const spill = (i, amount) => {
-    if (i >= 0 && i < h.length) h[i] += amount
-    else if (open) off[i < 0 ? 'left' : 'right'] += amount
-    else h[i < 0 ? 0 : h.length - 1] += amount
-  }
   const ahead = dir > 0 ? hi + 1 : lo - 1
-  for (let n = 0; n < 5; n++) spill(ahead + n * dir, moved / 5)
-  // Slump, only near the finger, so shovelled walls elsewhere stand.
-  const from = Math.max(0, Math.min(ahead, h.length - 1) - 25)
-  const to = Math.min(h.length - 1, from + 50)
-  for (let pass = 0; pass < 14; pass++) {
+  for (let n = 0; n < 5; n++) {
+    const i = ahead + n * dir
+    if (i >= 0 && i <= last) h[i] += moved / 5
+    else if (open) off[i < 0 ? 'left' : 'right'] += moved / 5
+    else h[i < 0 ? 0 : last] += moved / 5
+  }
+  // Slide, from just behind the finger onwards, so walls dug elsewhere stand.
+  const from = dir > 0 ? Math.max(0, Math.min(ahead, last) - 25) : 0
+  const to = dir > 0 ? last : Math.min(last, Math.max(ahead, 0) + 25)
+  for (let pass = 0; pass < 30; pass++) {
     for (let i = from; i < to; i++) {
       const extra = Math.abs(h[i] - h[i + 1]) - slope
       if (extra <= 0) continue
@@ -222,9 +225,16 @@ function push(h, col, x0, x1, level, { slope, heap, open }) {
       h[i] -= s
       h[i + 1] += s
     }
+    if (!open) continue
+    if (from === 0 && h[0] > slope) { off.left += h[0] - slope; h[0] = slope }
+    if (to === last && h[last] > slope) { off.right += h[last] - slope; h[last] = slope }
   }
-  for (let i = 0; i < h.length; i++) h[i] = Math.min(heap, h[i])
   return off
+}
+
+// Snow landing on the drift round column i, from the end of a window.
+function land(h, i, amount) {
+  for (let j = -4; j <= 4; j++) h[Math.min(h.length - 1, Math.max(0, i + j))] += amount / 9
 }
 
 // The drift's outline as a clip-path polygon (smoothed a little).
@@ -268,15 +278,14 @@ function findWindows(frame) {
   return out.map(({ x, y, w }) => ({ x, y, w }))
 }
 
-// The cap's outline from its column heights: lumpy on top, rounded off at the
-// ends, and flat on the window where it has been brushed bare.
+// The cap's outline from its column heights: a little lumpy on top, and flat on
+// the window where it is bare.
 function capPath(heights, w, base, seed) {
   const n = heights.length - 1
   const pts = heights.map((v, i) => {
     const x = (i / n) * w
-    const edge = Math.min(1, Math.min(x, w - x) / 50)
-    const lump = 0.8 + 0.14 * Math.sin(x * 0.033 + seed) + 0.06 * Math.sin(x * 0.081 + seed * 2)
-    return `${x.toFixed(1)} ${(base - v * edge * lump).toFixed(1)}`
+    const lump = 0.92 + 0.06 * Math.sin(x * 0.033 + seed) + 0.02 * Math.sin(x * 0.081 + seed * 2)
+    return `${x.toFixed(1)} ${(base - v * lump).toFixed(1)}`
   })
   return `M 0 ${base} L ${pts.join(' L ')} L ${w} ${base} Z`
 }
@@ -352,21 +361,15 @@ function PiledSnow({ frameRef, path }) {
     if (d.cap) {
       const cap = capNow(snow.caps, d.cap.key, d.cap.w, t)
       const col = d.cap.w / (cap.h.length - 1)
-      const off = push(cap.h, col, d.x - d.cap.x, p.x - d.cap.x, 0, { slope: 9, heap: CAP_HEAP, open: true })
+      const off = push(cap.h, col, d.x - d.cap.x, p.x - d.cap.x, d.cap.y - p.y - FINGER - 28, { slope: CAP_SLOPE, open: true })
       snow.caps[d.cap.key] = cap
       // Over the end of the window: it lands on the drift below.
-      const drop = (x, amount) => {
-        const i = Math.round(x / COL)
-        for (let j = -4; j <= 4; j++) {
-          const k = Math.min(COLS - 1, Math.max(0, i + j))
-          snow.pile.h[k] = Math.min(HEAP, snow.pile.h[k] + (amount * col) / COL / 9)
-        }
-      }
+      const drop = (x, amount) => land(snow.pile.h, Math.round(x / COL), (amount * col) / COL)
       if (off.left) drop(d.cap.x - 20, off.left)
       if (off.right) drop(d.cap.x + d.cap.w + 20, off.right)
     } else {
       // Only the snow above the finger moves, so you can skim the top.
-      push(snow.pile.h, COL, d.x, p.x, H - p.y - FINGER, { slope: 22, heap: HEAP, open: false })
+      push(snow.pile.h, COL, d.x, p.x, H - p.y - FINGER, { slope: SLOPE, open: false })
     }
     drag.current = { ...d, ...p }
     redraw()
@@ -384,11 +387,11 @@ function PiledSnow({ frameRef, path }) {
     wins.forEach((r) => {
       const w = capWidth(r)
       const left = r.x + 15
-      if (bottom < r.y - CAP_HEAP || top > r.y + 10 || x + BLADE < left || x - BLADE > left + w) return
+      if (top > r.y + 10 || x + BLADE < left || x - BLADE > left + w) return
       const key = capKey(r)
       const cap = capNow(snow.caps, key, w, t)
       const col = w / (cap.h.length - 1)
-      cap.h = cap.h.map((v, i) => (Math.abs(left + i * col - x) <= BLADE ? 0 : v))
+      cap.h = cap.h.map((v, i) => (Math.abs(left + i * col - x) <= BLADE ? Math.min(v, Math.max(0, r.y - bottom)) : v))
       snow.caps[key] = cap
     })
   }
@@ -411,7 +414,7 @@ function PiledSnow({ frameRef, path }) {
   }
   const putBack = () => { drag.current = null; setHeld(null) }
 
-  const boxH = HEAP + 20
+  const boxH = H
   const spot = held ? { ...held, scale: 1 } : PARKED
   const pushing = { onPointerMove: movePush, onPointerUp: endPush, onPointerCancel: endPush }
   return (
@@ -422,16 +425,17 @@ function PiledSnow({ frameRef, path }) {
         const heights = capNow(snow.caps, key, w, now).h
         const h = Math.max(...heights)
         if (h < 3) return null
+        const d = capPath(heights, w, h + 4, i * 2.1)
         return (
-          // The touch area reaches above and below the snow, so a thin layer
-          // is still easy to get hold of.
-          <div key={key} onPointerDown={(e) => startPush(e, { key, w, x: r.x + 15 })} {...pushing}
-            style={{ position: 'absolute', left: r.x + 15, top: r.y - h - 28, width: w, height: h + 60, pointerEvents: 'auto', touchAction: 'none' }}>
-            <svg viewBox={`0 0 ${w} ${h + 4}`} width={w} height={h + 4}
-              style={{ position: 'absolute', left: 0, top: 30, overflow: 'visible', filter: 'drop-shadow(0 -1px 2px rgba(110,140,170,0.6))' }}>
-              <path d={capPath(heights, w, h + 4, i * 2.1)} fill="#f7fafd" />
-            </svg>
-          </div>
+          <svg key={key} viewBox={`0 0 ${w} ${h + 4}`} width={w} height={h + 4}
+            style={{ position: 'absolute', left: r.x + 15, top: r.y - h + 2, overflow: 'visible', pointerEvents: 'none' }}>
+            <path d={d} fill="#f7fafd" style={{ filter: 'drop-shadow(0 -1px 2px rgba(110,140,170,0.6))' }} />
+            {/* what a finger can grab: the snow and a bit around it, so a thin
+                layer is still easy to get hold of */}
+            <path d={d} fill="transparent" stroke="transparent" strokeWidth="56" strokeLinejoin="round"
+              onPointerDown={(e) => startPush(e, { key, w, x: r.x + 15, y: r.y })} {...pushing}
+              style={{ pointerEvents: 'all', touchAction: 'none' }} />
+          </svg>
         )
       })}
       {/* the drift: only the snow itself catches touches, not the space above */}
