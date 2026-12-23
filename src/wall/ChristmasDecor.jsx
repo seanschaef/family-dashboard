@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useChoreLogs } from '../lib/chores.js'
+import { useMembers } from '../lib/members.jsx'
+import { todayISO } from '../lib/db.js'
+import { buriedBy } from './snowDump.js'
 
 // Christmas dress-up for the wall in December: a garland of lights along the
 // top, a wreath hanging in the gap by the clock, small wreaths in the top
@@ -307,6 +311,24 @@ const loadShovel = () => {
   return Number.isFinite(p?.x) && Number.isFinite(p?.y) ? onScreen(p) : { x: W - 27, y: 1330 }
 }
 
+// ---------- the daily snow dump ----------
+const DUMP_KEY = 'wall-snow-dump' // { date, keys: buried today, sign: names on the sign now }
+const DUMP_H = H * 0.8
+const DUG_OUT = H * 0.4 // the sign comes down once the drift averages less than this
+const DUMP_MS = 2200
+const dumpTop = (i) => DUMP_H + 40 * Math.sin(i * 0.21) + 25 * Math.sin(i * 0.083 + 1)
+const depth = (h) => h.reduce((a, b) => a + b, 0) / h.length
+const saveDump = (d) => { try { localStorage.setItem(DUMP_KEY, JSON.stringify(d)) } catch { /* full */ } }
+
+function DigOutSign({ names }) {
+  return (
+    <div style={{ position: 'absolute', left: 140, top: 860, width: 800, boxSizing: 'border-box', zIndex: 2, pointerEvents: 'none', padding: '40px 36px 44px', borderRadius: 36, background: '#b71c1c', border: '10px solid #ffffff', color: '#ffffff', textAlign: 'center', boxShadow: '0 10px 30px rgba(40,60,90,0.45)' }}>
+      <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.1 }}>{names ? `${names}, shovel out!` : 'Shovel out!'}</div>
+      <div style={{ fontSize: 31, fontWeight: 600, marginTop: 18 }}>First chore of the day. Grab the shovel and dig!</div>
+    </div>
+  )
+}
+
 function ShovelArt() {
   return (
     <svg viewBox="0 0 110 270" width={SHOVEL_W} height={SHOVEL_H} aria-hidden="true" style={{ display: 'block', overflow: 'visible' }}>
@@ -327,6 +349,11 @@ function PiledSnow({ frameRef, path }) {
   const [rest, setRest] = useState(loadShovel) // where the shovel was put down
   const drag = useRef(null) // { cap, x, y } while a finger or the shovel is down
   const saving = useRef(0)
+  const { byKey } = useMembers()
+  const { rows: logs } = useChoreLogs()
+  const seen = useRef(null) // chore_logs the wall already knew about
+  const [dump, setDump] = useState(() => read(DUMP_KEY) || { date: '', keys: [], sign: [] })
+  const falling = useRef({ wait: 0, raf: 0 })
 
   const redraw = () => {
     setNow(Date.now())
@@ -351,6 +378,45 @@ function PiledSnow({ frameRef, path }) {
     const t = setInterval(() => { snow.pile = growPile(snow.pile, Date.now()); saveSnow(snow) }, 60000)
     return () => clearInterval(t)
   }, [snow])
+
+  // Someone's first chore of the day: once its celebration is over, snow falls
+  // until it covers 80% of the wall, and a sign tells them to shovel out.
+  useEffect(() => {
+    if (!logs.length && seen.current === null) return
+    const first = seen.current === null
+    const fresh = first ? [] : logs.filter((l) => !seen.current.has(l.id))
+    seen.current = new Set([...(seen.current || []), ...logs.map((l) => l.id)])
+    const today = todayISO()
+    const done = read(DUMP_KEY)
+    const who = buriedBy(logs, fresh, done, today)
+    if (!who.length) return
+    const next = { date: today, keys: [...(done?.date === today ? done.keys : []), ...who], sign: [...new Set([...(done?.sign || []), ...who])] }
+    saveDump(next)
+    const f = falling.current
+    clearInterval(f.wait)
+    const asked = Date.now()
+    f.wait = setInterval(() => {
+      if (Date.now() - asked < 800 || document.querySelector('[data-celebration]')) return
+      clearInterval(f.wait)
+      setDump(next)
+      const from = [...snow.pile.h]
+      const start = performance.now()
+      const step = (t) => {
+        const k = Math.min(1, Math.max(0, (t - start) / DUMP_MS))
+        const ease = 1 - (1 - k) * (1 - k)
+        snow.pile.h = snow.pile.h.map((v, i) => Math.max(v, from[i] + (dumpTop(i) - from[i]) * ease))
+        setNow(Date.now())
+        if (k < 1) f.raf = requestAnimationFrame(step)
+        else saveSnow(snow)
+      }
+      cancelAnimationFrame(f.raf)
+      f.raf = requestAnimationFrame(step)
+    }, 250)
+  }, [logs, snow])
+  useEffect(() => {
+    const f = falling.current
+    return () => { clearInterval(f.wait); cancelAnimationFrame(f.raf) }
+  }, [])
 
   // A touch in the wall's own 1080x1920 pixels.
   const at = (e) => {
@@ -421,6 +487,11 @@ function PiledSnow({ frameRef, path }) {
     for (let i = 1; i <= n; i++) dig(d.x + ((p.x - d.x) * i) / n, d.y + ((p.y - d.y) * i) / n)
     drag.current = p
     setHeld((was) => was && { ...was, ...p })
+    if (dump.sign.length && depth(snow.pile.h) < DUG_OUT) {
+      const next = { ...dump, sign: [] }
+      saveDump(next)
+      setDump(next)
+    }
     redraw()
   }
   const putDown = (e) => {
@@ -465,6 +536,7 @@ function PiledSnow({ frameRef, path }) {
         <div onPointerDown={(e) => startPush(e)} {...pushing}
           style={{ position: 'absolute', inset: 0, pointerEvents: 'auto', touchAction: 'none', background: 'linear-gradient(180deg, #ffffff 0%, #f3f7fb 55%, #dfe8f1 100%)', clipPath: outline(snow.pile.h, boxH) }} />
       </div>
+      {dump.sign.length > 0 && <DigOutSign names={dump.sign.map((k) => byKey(k)?.name).filter(Boolean).join(' & ')} />}
       <div data-shovel onPointerDown={grab} onPointerMove={shovel} onPointerUp={putDown} onPointerCancel={putDown}
         style={{ position: 'absolute', left: spot.x - SHOVEL_W / 2, top: spot.y - GRIP, width: SHOVEL_W, height: SHOVEL_H, zIndex: 3, pointerEvents: 'auto', touchAction: 'none', cursor: 'grab', transformOrigin: `50% ${GRIP}px`, transform: `scale(${spot.scale})`, transition: held ? 'transform 150ms ease-out' : 'left 200ms ease, top 200ms ease, transform 200ms ease', filter: 'drop-shadow(0 4px 5px rgba(0,0,0,0.45))' }}>
         <ShovelArt />
